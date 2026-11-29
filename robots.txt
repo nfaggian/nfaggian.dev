@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://faggian.dev/sitemap.xml
