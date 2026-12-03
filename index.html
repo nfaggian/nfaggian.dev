@@ -27,15 +27,15 @@
 @font-face{font-family:'Geist Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/geist-mono-latin.woff2) format('woff2')}
 :root{
   --bg:#0b0d0e; --surface:#111416; --raise:#161a1d; --text:#e9ecee; --muted:#8b949a; --faint:#7a848a; --line:#1e2427;
-  --accent:#7ee2a8; --accent-ink:#04140b; --cell:126,226,168; --task:242,179,91;
+  --accent:#7ee2a8; --accent-ink:#04140b; --cell:126,226,168; --task:242,179,91; --cloud-hi:240,245,248; --cloud-lo:92,110,128; --cloud-a:.55;
   --max:1080px; --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){ --bg:#f7f8f7; --surface:#ffffff; --raise:#ffffff; --text:#0f1416; --muted:#55606a; --faint:#646e75; --line:#e3e7e8;
-         --accent:#0b7a46; --accent-ink:#ffffff; --cell:11,122,70; --task:200,120,10; color-scheme:light; }
+         --accent:#0b7a46; --accent-ink:#ffffff; --cell:11,122,70; --task:200,120,10; --cloud-hi:255,255,255; --cloud-lo:150,166,184; --cloud-a:.85; color-scheme:light; }
 }
 :root[data-theme="light"]{ --bg:#f7f8f7; --surface:#ffffff; --raise:#ffffff; --text:#0f1416; --muted:#55606a; --faint:#646e75; --line:#e3e7e8;
-         --accent:#0b7a46; --accent-ink:#ffffff; --cell:11,122,70; --task:200,120,10; color-scheme:light; }
+         --accent:#0b7a46; --accent-ink:#ffffff; --cell:11,122,70; --task:200,120,10; --cloud-hi:255,255,255; --cloud-lo:150,166,184; --cloud-a:.85; color-scheme:light; }
 :root{color-scheme:dark}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){color-scheme:light}}
 .theme{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;padding:0}
@@ -356,7 +356,7 @@ addEventListener('hashchange',()=>{if(hashCode()&&!document.body.classList.conta
   const S=16; let W,H,dpr,field,tmp,agents=[],tasks=[],pulses=[],hub,done=0,base,A,T;
   const verbs=['resolved','shipped','evaluated','deployed','reviewed','merged'],kinds=['ticket','eval','PR','pipeline','query','spec'];
   const sgn=v=>v>0?1:v<0?-1:0;
-  function size(){dpr=Math.min(devicePixelRatio||1,2);const r=c.getBoundingClientRect();
+  function size(){dpr=Math.min(devicePixelRatio||1,2);const r=c.getBoundingClientRect();cloudSize(r);
     c.width=r.width*dpr;c.height=r.height*dpr;W=Math.ceil(r.width/S);H=Math.ceil(r.height/S);
     field=new Float32Array(W*H);tmp=new Float32Array(W*H);
     const narrow=r.width<640;hub={x:Math.floor(W*(narrow?.78:.8)),y:Math.floor(H*(narrow?.18:.42))};
@@ -385,9 +385,11 @@ addEventListener('hashchange',()=>{if(hashCode()&&!document.body.classList.conta
   const P=(g)=>(g*S+S/2)*dpr;
   // the faint dot grid is painted once; each frame only redraws cells with pheromone on them
   function paintBase(){A=css('--cell');T=css('--task');base=document.createElement('canvas');base.width=c.width;base.height=c.height;
+    HI=css('--cloud-hi').split(',').map(Number);LO=css('--cloud-lo').split(',').map(Number);CA=parseFloat(css('--cloud-a'))||.5;
     const b=base.getContext('2d'),r=.9*dpr;b.fillStyle=`rgba(${A},.07)`;b.beginPath();
     for(let i=0;i<W*H;i++){const cx=P(i%W),cy=P((i/W)|0);b.moveTo(cx+r,cy);b.arc(cx,cy,r,0,6.283);}b.fill();}
-  function draw(t,f){x.clearRect(0,0,c.width,c.height);x.drawImage(base,0,0);
+  function draw(t,f,m=0){x.clearRect(0,0,c.width,c.height);x.drawImage(base,0,0);
+    const sf=1-ease(Math.min(1,m/.6));x.globalAlpha=sf;if(sf>0){
     for(let i=0;i<field.length;i++){const v=field[i];if(v<.02)continue;const cx=P(i%W),cy=P((i/W)|0);
       x.fillStyle=`rgba(${A},${(Math.min(v,1)*.45).toFixed(3)})`;x.beginPath();x.arc(cx,cy,(0.9+Math.min(v,1)*1.6)*dpr,0,6.283);x.fill();}
     // orchestration links
@@ -407,20 +409,49 @@ addEventListener('hashchange',()=>{if(hashCode()&&!document.body.classList.conta
     for(const p of pulses){x.strokeStyle=`rgba(${A},${(.5*(1-p)).toFixed(3)})`;x.lineWidth=dpr;x.beginPath();x.arc(hx,hy,(8+p*40)*dpr,0,6.283);x.stroke();}
     x.strokeStyle=`rgba(${A},.9)`;x.lineWidth=1.5*dpr;x.beginPath();x.arc(hx,hy,7*dpr,0,6.283);x.stroke();
     x.fillStyle=`rgba(${A},1)`;x.beginPath();x.arc(hx,hy,3*dpr,0,6.283);x.fill();}
+    x.globalAlpha=1;if(m>0)drawClouds(m);}
+  // clouds: every so often the agent field condenses into slow drifting clouds, then clears again
+  const C=8,perm=new Uint8Array(512),val=new Float32Array(256);let cw,ch,D,E,cc,cxx,img,HI,LO,CA;
+  for(let i=0;i<256;i++){perm[i]=i;val[i]=Math.random();}
+  for(let i=255;i>0;i--){const j=(Math.random()*(i+1))|0;[perm[i],perm[j]]=[perm[j],perm[i]];}
+  for(let i=0;i<256;i++)perm[i+256]=perm[i];
+  const ease=v=>v*v*(3-2*v),sm=(a,b,v)=>ease(Math.max(0,Math.min(1,(v-a)/(b-a))));
+  function vn(px,py){const xi=Math.floor(px),yi=Math.floor(py),u=ease(px-xi),v=ease(py-yi),X=xi&255,Y=yi&255;
+    const a=val[perm[perm[X]+Y]],b=val[perm[perm[X+1]+Y]],e=val[perm[perm[X]+Y+1]],d=val[perm[perm[X+1]+Y+1]];
+    return a+(b-a)*u+(e-a)*v+(a-b-e+d)*u*v;}
+  function fbm(px,py,t){let s=0,amp=.5,f=1;for(let o=0;o<4;o++){s+=amp*vn(px*f+t*(1+o*.45)+o*31.7,py*f-t*.15*o+o*17.3);f*=2.03;amp*=.5;}return s;}
+  function cloudSize(r){cw=Math.ceil(r.width/C)+2;ch=Math.ceil(r.height/C)+2;D=new Float32Array(cw*ch);E=new Float32Array(cw*ch);
+    cc=document.createElement('canvas');cc.width=cw;cc.height=ch;cxx=cc.getContext('2d');img=cxx.createImageData(cw,ch);}
+  function clouds(t){const k=C/300,ns=t*.00005;
+    for(let j=0;j<ch;j++){const lift=.06*Math.cos((j/ch-.4)*3.2);for(let i=0;i<cw;i++)D[j*cw+i]=sm(.47,.76,fbm(i*k,j*k*1.7,ns)+lift);}
+    for(let pass=0;pass<2;pass++){for(let j=0;j<ch;j++)for(let i=1;i<cw-1;i++){const q=j*cw+i;E[q]=(D[q-1]+D[q]*2+D[q+1])*.25;}
+      for(let j=1;j<ch-1;j++)for(let i=0;i<cw;i++){const q=j*cw+i;D[q]=(E[q-cw]+E[q]*2+E[q+cw])*.25;}}
+    const p=img.data;for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const q=j*cw+i,d=D[q],o=q*4;
+      if(d<.004){p[o+3]=0;continue;}
+      const up=D[Math.max(0,j-2)*cw+i],dn=D[Math.min(ch-1,j+2)*cw+i];
+      const l=Math.max(0,Math.min(1,.8+(dn-up)*1.4-d*.3));
+      p[o]=LO[0]+(HI[0]-LO[0])*l;p[o+1]=LO[1]+(HI[1]-LO[1])*l;p[o+2]=LO[2]+(HI[2]-LO[2])*l;p[o+3]=255*CA*d;}
+    cxx.putImageData(img,0,0);}
+  function drawClouds(m){const k=ease(Math.max(0,Math.min(1,(m-.3)/.7))),b=Math.sin(Math.PI*Math.min(1,m*1.25));
+    if(b>.01){for(let gy=0;gy<H;gy++)for(let gx=0;gx<W;gx++){const d=D[Math.min(ch-1,(gy*S+S/2)/C|0)*cw+Math.min(cw-1,(gx*S+S/2)/C|0)];
+        if(d<.05)continue;x.fillStyle=`rgba(${A},${(.55*d*b).toFixed(3)})`;x.beginPath();x.arc(P(gx),P(gy),(.9+d*3.4*b)*dpr,0,6.283);x.fill();}}
+    if(k>0){x.globalAlpha=k;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+      x.drawImage(cc,0,0,cw,ch,-C/2*dpr,-C/2*dpr,cw*C*dpr,ch*C*dpr);x.globalAlpha=1;}}
   function drop(e){const r=c.getBoundingClientRect();spawn(((e.clientX-r.left)/S)|0,((e.clientY-r.top)/S)|0);}
   size();addEventListener('resize',size);
   let lastDrop=0;c.parentElement.addEventListener('pointermove',e=>{if(performance.now()-lastDrop>400){drop(e);lastDrop=performance.now();}});
   c.parentElement.addEventListener('pointerdown',drop);
-  const TICK=140;
+  const TICK=140,PH=[11000,6000,16000,6000],CYC=PH.reduce((a,b)=>a+b),tz=performance.now();
+  function phase(t){let u=(t-tz)%CYC;if(u<PH[0])return 0;u-=PH[0];if(u<PH[1])return u/PH[1];u-=PH[1];if(u<PH[2])return 1;return 1-(u-PH[2])/PH[3];}
   // run at up to 30 fps, and only while the hero is on screen
-  let last=0,lastDraw=0,visible=true,running=false;
+  let last=0,lastDraw=0,visible=true,running=false,fr=0;
   function loop(t){if(!visible){running=false;return;}
     if(t-last>TICK){step();last=t;}
-    if(t-lastDraw>=32){draw(t,Math.min(1,(t-last)/TICK));lastDraw=t;}
+    if(t-lastDraw>=32){const m=ease(phase(t));if(m>0&&!(fr++&1))clouds(t);draw(t,Math.min(1,(t-last)/TICK),m);lastDraw=t;}
     requestAnimationFrame(loop);}
   const start=()=>{if(!running){running=true;requestAnimationFrame(loop);}};
-  const redraw=()=>{paintBase();if(reduce)draw(0,1);};
-  if(reduce){for(let i=0;i<260;i++)step();draw(0,1);}
+  const still=()=>{clouds(4e5);draw(0,1,1);},redraw=()=>{paintBase();};
+  if(reduce){for(let i=0;i<260;i++)step();still();}
   else{if('IntersectionObserver' in window)new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)start();}).observe(c);start();}
   // Rule 110 strip
   const s=document.getElementById('strip'),sx=s.getContext('2d');
