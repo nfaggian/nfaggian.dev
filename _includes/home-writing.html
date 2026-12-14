@@ -1,0 +1,31 @@
+{%- comment -%}
+  Latest posts on the home page. index.html pulls this in with one include line,
+  so the home page stays hand-written and the list updates with each new post.
+{%- endcomment -%}
+{%- if site.posts.size > 0 %}
+<style>
+.wlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:46em}
+.wlist li{margin:0;border-bottom:1px solid var(--line)}
+.wlist a{display:grid;grid-template-columns:150px 1fr auto;gap:24px;align-items:baseline;padding:20px 0;color:var(--text);text-decoration:none}
+.wlist time{font:400 .8rem/1.9 var(--mono);color:var(--muted)}
+.wlist b{display:block;font-size:1.08rem;font-weight:600;letter-spacing:-.01em;line-height:1.35;transition:color .15s}
+.wlist span{display:block;margin-top:4px;color:var(--muted);font-size:.93rem;line-height:1.55}
+.wlist i{font-style:normal;color:var(--faint);transition:transform .15s,color .15s}
+.wlist a:hover b,.wlist a:hover i{color:var(--accent)} .wlist a:hover i{transform:translateX(3px)}
+.wmore{margin:24px 0 0} .wmore .btn:hover{text-decoration:none}
+@media (max-width:640px){.wlist a{grid-template-columns:1fr;gap:2px}.wlist i{display:none}}
+@media print{#writing{display:none!important}}
+</style>
+  <section class="block" id="writing">
+    <div class="label"><small>Latest</small><h2>Writing</h2></div>
+    <div>
+      <ul class="wlist">
+        {%- for post in site.posts limit:3 %}
+        {%- assign summary = post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 160 %}
+        <li><a href="{{ post.url | relative_url }}"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time><div><b>{{ post.title | escape }}</b><span>{{ summary | escape }}</span></div><i aria-hidden="true">→</i></a></li>
+        {%- endfor %}
+      </ul>
+      <p class="wmore"><a class="btn" href="/blog/">All writing <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+{%- endif %}
