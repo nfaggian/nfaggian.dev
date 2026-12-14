@@ -12,8 +12,16 @@ title: Blog
 </header>
 
 <div class="container">
+  <section class="block preface" id="preface">
+    <div class="label"><small>Preface</small><h2>How these are written</h2></div>
+    <div>
+      <p class="intro">Most of what you will read here starts on foot. On afternoon walks I talk ideas through with an AI, and I use that time to explore them properly: to test an argument, follow a question further than I would on my own, and find where my thinking is thin.</p>
+      <p class="intro">The posts grow out of those conversations. I draft them with an AI and share them here.</p>
+    </div>
+  </section>
+
   <section class="block" id="posts">
-    <div class="label"><small>Archive</small><h2>All posts</h2><p class="count">{{ site.posts.size }} {% if site.posts.size == 1 %}post{% else %}posts{% endif %} · <a href="/blog/feed.xml">Feed</a></p></div>
+    <div class="label"><small>Archive</small><h2>All posts</h2><p class="count">{{ site.posts.size }} {% if site.posts.size == 1 %}post{% else %}posts{% endif %} · <a href="/blog/glossary/">Glossary</a> · <a href="/blog/feed.xml">Feed</a></p></div>
     <div>
       {%- if site.posts.size > 0 %}
       <ol class="plist-blog">

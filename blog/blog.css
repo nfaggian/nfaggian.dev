@@ -66,6 +66,8 @@ section.block > div,.more > div{min-width:0}
 .label .count{margin:10px 0 0;font:400 .78rem/1.7 var(--mono);color:var(--faint)}
 .label .count a{color:var(--accent)}
 .intro{font-size:1.15rem;line-height:1.7;margin:0;max-width:38em;color:var(--muted)}
+section.block.preface{padding-bottom:0}
+.preface .intro + .intro{margin-top:1em}
 .btn{display:inline-flex;align-items:center;gap:8px;font:500 .92rem Geist,sans-serif;padding:12px 18px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 85%,transparent);color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s}
 .btn:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));transform:translateY(-1px)}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}
@@ -160,3 +162,24 @@ section.block > div,.more > div{min-width:0}
   .post-body{grid-template-columns:1fr} .post-meta{position:static}
   .prose{max-width:none}
 }
+
+/* glossary page and the terms list at the end of each post */
+.gletters{display:flex;flex-wrap:wrap;gap:4px 10px}
+.gletter{scroll-margin-top:88px}
+.gletter + .gletter{margin-top:40px}
+.gl{font:500 .78rem var(--mono);letter-spacing:.1em;color:var(--accent);margin:0 0 8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.glossary{margin:0}
+.gterm{padding:22px 0;border-bottom:1px solid var(--line);scroll-margin-top:88px}
+.gterm:target{background:linear-gradient(90deg,rgba(var(--cell),.08),transparent 70%)}
+.gterm dt{font-size:1.15rem;font-weight:600;letter-spacing:-.01em}
+.gterm .aka{font:400 .78rem var(--mono);color:var(--faint);margin-left:6px}
+.gterm dd{margin:8px 0 0}
+.gterm dd p{margin:0;max-width:var(--read);line-height:1.7}
+.gterm .gmeta{margin-top:10px;font-size:.88rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.gterm .gmeta span{font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding-top:2px}
+.gterm .gmeta a,.terms a{color:var(--accent)}
+.prose .terms{margin:2.4em 0 0;padding-top:1.4em;border-top:1px solid var(--line)}
+.prose .terms small{display:block;font:500 .72rem var(--mono);letter-spacing:.1em;color:var(--accent);margin-bottom:10px;text-transform:uppercase}
+.prose .terms p{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.prose .terms a{font-size:.85rem;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--surface)}
+.prose .terms a:hover{border-color:var(--accent)}

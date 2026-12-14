@@ -28,6 +28,12 @@ layout: blog-base
       </aside>
       <div class="prose" itemprop="articleBody">
 {{ content }}
+        {%- if page.glossary.size > 0 %}
+        <aside class="terms" aria-label="Terms in this post">
+          <small>Terms in this post</small>
+          <p>{%- for gid in page.glossary %}{%- assign g = site.data.glossary | where: "id", gid | first %}{% if g %}<a href="/blog/glossary/#{{ g.id }}">{{ g.term | escape }}</a>{% endif %}{%- endfor %}</p>
+        </aside>
+        {%- endif %}
         <p class="sign">Nathan Faggian · Melbourne</p>
       </div>
     </div>

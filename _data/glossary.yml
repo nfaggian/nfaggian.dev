@@ -1,0 +1,169 @@
+# The blog glossary. Each post lists the terms it uses in its front matter
+# (glossary: [id, id]), and /blog/glossary/ shows every term with the posts
+# that use it. Add new terms here when a post introduces them.
+#
+#   id:         short, lower case, used in post front matter and as the page anchor
+#   term:       the name shown on the page
+#   aka:        other names for the same idea (optional)
+#   definition: one or two plain sentences, in our own words
+#   sources:    where to read more
+
+- id: accuracy
+  term: Accuracy
+  aka: [fraction correct]
+  definition: The share of items given the correct category. Simple and intuitive, but dominated by the most common category, so a system that always gives the common answer can still score well.
+  sources:
+    - title: "Forecast verification FAQ: multi-category methods (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/#Multi-category
+
+- id: ablation-study
+  term: Ablation study
+  definition: Measuring what each part of a system contributes by removing or replacing that part and comparing the results with the full system.
+  sources:
+    - title: "Ablation (artificial intelligence), Wikipedia"
+      url: https://en.wikipedia.org/wiki/Ablation_(artificial_intelligence)
+
+- id: capture-rate
+  term: Capture rate
+  definition: The share of known events of interest that a system finds and backs with evidence. It is recall, defined from the point of view of the person who relies on the result. It needs a companion measure of false alarms, because flagging everything maximises it.
+  sources:
+    - title: "Precision and recall, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Precision_and_recall
+
+- id: cohens-kappa
+  term: Cohen's kappa
+  definition: A measure of agreement between two raters that corrects for the agreement expected by chance. With two categories or many, unweighted kappa is the same statistic as the Heidke skill score.
+  sources:
+    - title: "Cohen's kappa, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Cohen's_kappa
+
+- id: contingency-table
+  term: Contingency table
+  aka: [confusion matrix]
+  definition: A table that counts how often each predicted category occurred with each observed category. Correct answers sit on the diagonal, the off diagonal cells show the kinds of error, and the row and column totals show how often each category was predicted and observed.
+  sources:
+    - title: "Forecast verification FAQ: multi-category methods (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/#Multi-category
+    - title: "Confusion matrix, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Confusion_matrix
+
+- id: data-leakage
+  term: Data leakage
+  definition: When information from the data used to test a system finds its way into building it, so the test overstates how well the system will do on new data. It also covers a system using information it would not have when making a real prediction. Looking at a held-out set too often is a slow form of it.
+  sources:
+    - title: "Leakage (machine learning), Wikipedia"
+      url: https://en.wikipedia.org/wiki/Leakage_(machine_learning)
+
+- id: distributions-approach
+  term: Distributions approach
+  definition: Verifying categorical forecasts by examining the whole contingency table, the joint distribution of forecasts and observations, rather than reducing it to a single score. Its strength is diagnosis; its weakness is that it does not condense to one number.
+  sources:
+    - title: "Forecast verification FAQ: multi-category methods (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/#Multi-category
+
+- id: entity-resolution
+  term: Entity resolution
+  aka: [record linkage]
+  definition: Deciding whether two references, such as a name in an article and the subject being researched, refer to the same real person or organisation.
+  sources:
+    - title: "Record linkage, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Record_linkage
+
+- id: equitable-score
+  term: Equitable score
+  definition: A skill score that gives random forecasts and constant forecasts, always the same answer, the same expected score, set to zero by convention. It cannot be improved by always picking one category.
+  sources:
+    - title: "Forecast verification FAQ: multi-category methods (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/#Multi-category
+
+- id: forecast-verification
+  term: Forecast verification
+  definition: The practice of measuring the quality of forecasts by comparing them with what was later observed, using scores that separate accuracy, bias, skill against a reference and reliability.
+  sources:
+    - title: "Forecast verification, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Forecast_verification
+    - title: "Forecast verification: methods, issues and FAQ (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/
+
+- id: funnel-analysis
+  term: Funnel analysis
+  definition: Counting how many items enter and leave each step of a multi-step process, to see where they are lost. Borrowed from marketing, it works well for following subjects through a pipeline.
+  sources:
+    - title: "Funnel analysis, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Funnel_analysis
+
+- id: gerrity-score
+  term: Gerrity score
+  definition: An equitable skill score for ordered categories. It weights each cell of the contingency table so that correct forecasts of rare categories earn more and near misses cost less than distant ones.
+  sources:
+    - title: "Forecast verification FAQ: multi-category methods (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/#Multi-category
+
+- id: goodharts-law
+  term: Goodhart's law
+  definition: When a measure becomes a target, it tends to stop being a good measure, because people and systems learn to improve the number rather than the thing it stood for.
+  sources:
+    - title: "Goodhart's law, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Goodhart's_law
+
+- id: heidke-skill-score
+  term: Heidke skill score
+  aka: [HSS]
+  definition: The share of correct categories, corrected for the share expected by chance given how often each category is predicted and observed. Zero means no skill, one is perfect, and negative values are worse than chance.
+  sources:
+    - title: "Forecast verification FAQ: multi-category methods (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/#Multi-category
+
+- id: held-out-set
+  term: Held-out set
+  aka: [test set, held-out cohort]
+  definition: Data set aside and never used while building or tuning a system, so that results on it estimate how the system will do on data it has not seen.
+  sources:
+    - title: "Training, validation, and test data sets, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets
+
+- id: hit-rate
+  term: Hit rate and false alarm rate
+  aka: [probability of detection, recall, sensitivity, probability of false detection]
+  definition: For a yes or no decision, the hit rate is the share of real events that were flagged, and the false alarm rate is the share of non events that were wrongly flagged. Each should be read with the other. The false alarm rate is not the false alarm ratio, which is the share of flagged items that were not real events.
+  sources:
+    - title: "Forecast verification: methods, issues and FAQ (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/
+    - title: "Sensitivity and specificity, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Sensitivity_and_specificity
+
+- id: human-in-the-loop
+  term: Human in the loop
+  definition: A system design where a person reviews or decides on the output before it is acted on, rather than the system acting alone.
+  sources:
+    - title: "Human-in-the-loop, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Human-in-the-loop
+
+- id: ordinal-data
+  term: Ordinal categories
+  definition: Categories with a natural order, such as none, minor and major, where some mistakes are closer than others.
+  sources:
+    - title: "Ordinal data, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Ordinal_data
+
+- id: overfitting
+  term: Overfitting
+  definition: When a model or system fits the data it was built on so closely that it does worse on new data. A score measured on the building data then describes fit, not predictive skill.
+  sources:
+    - title: "Overfitting, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Overfitting
+
+- id: precision
+  term: Precision
+  definition: The share of items a system flags that are truly relevant. It trades off against recall, so tightening a filter for precision can quietly lose real events.
+  sources:
+    - title: "Precision and recall, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Precision_and_recall
+
+- id: rag
+  term: Retrieval-augmented generation
+  aka: [RAG]
+  definition: An approach where a language model first retrieves relevant documents and then writes its answer from them, so the answer can be tied back to sources.
+  sources:
+    - title: "Retrieval-augmented generation, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Retrieval-augmented_generation
