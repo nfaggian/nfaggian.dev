@@ -3,3 +3,4 @@ Allow: /
 Disallow: /assets/
 
 Sitemap: https://faggian.dev/sitemap.xml
+Sitemap: https://faggian.dev/blog/sitemap.xml
