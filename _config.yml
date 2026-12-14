@@ -1,0 +1,41 @@
+# Jekyll settings for faggian.dev.
+# GitHub Pages builds the site with Jekyll. The home page (index.html) and other
+# files without front matter are copied as they are; only the blog uses templates.
+
+title: Nathan Faggian
+description: Writing by Dr Nathan Faggian on production and applied AI, evaluation and engineering.
+url: https://faggian.dev
+lang: en-AU
+author:
+  name: Nathan Faggian
+  url: https://faggian.dev/
+
+timezone: Australia/Melbourne
+permalink: /blog/:title/
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: highlight
+
+plugins:
+  - jekyll-feed
+
+feed:
+  path: blog/feed.xml
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: blog-post
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - private

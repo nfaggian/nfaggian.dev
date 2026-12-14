@@ -1,0 +1,56 @@
+---
+layout: blog-base
+---
+{%- assign words = content | strip_html | number_of_words -%}
+{%- assign minutes = words | divided_by: 220 | plus: 1 -%}
+<article itemscope itemtype="https://schema.org/BlogPosting">
+  <header class="post-head">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="container">
+      <p class="eyebrow"><a href="/blog/">Blog</a><span aria-hidden="true">/</span><time datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: "%-d %B %Y" }}</time></p>
+      <h1 itemprop="headline">{{ page.title | escape }}</h1>
+      {%- if page.description %}
+      <p class="lede" itemprop="description">{{ page.description | escape }}</p>
+      {%- endif %}
+    </div>
+  </header>
+  <div class="container">
+    <div class="post-body">
+      <aside class="post-meta">
+        <dl>
+          <div><dt>Published</dt><dd>{{ page.date | date: "%-d %b %Y" }}</dd></div>
+          <div><dt>Reading</dt><dd>{{ minutes }} min</dd></div>
+          {%- if page.tags.size > 0 %}
+          <div><dt>Topics</dt><dd>{% for t in page.tags %}<span class="tag">{{ t | escape }}</span>{% endfor %}</dd></div>
+          {%- endif %}
+        </dl>
+        <nav class="toc" id="toc" aria-label="On this page" hidden><small>On this page</small><ol></ol></nav>
+      </aside>
+      <div class="prose" itemprop="articleBody">
+{{ content }}
+        {%- if page.glossary.size > 0 %}
+        <aside class="terms" aria-label="Terms in this post">
+          <small>Terms in this post</small>
+          <p>{%- for gid in page.glossary %}{%- assign g = site.data.glossary | where: "id", gid | first %}{% if g %}<a href="/blog/glossary/#{{ g.id }}">{{ g.term | escape }}</a>{% endif %}{%- endfor %}</p>
+        </aside>
+        {%- endif %}
+        <p class="sign">Nathan Faggian · Melbourne</p>
+      </div>
+    </div>
+    {%- assign others = site.posts | where_exp: "p", "p.url != page.url" %}
+    <section class="more">
+      <div class="label"><small>Keep reading</small><h2>More writing</h2></div>
+      <div>
+        {%- if others.size > 0 %}
+        <ol class="plist-blog">
+          {%- for post in others limit:3 %}
+          {%- assign summary = post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 160 %}
+          <li><a href="{{ post.url | relative_url }}"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time><div><h3>{{ post.title | escape }}</h3><p>{{ summary | escape }}</p></div></a></li>
+          {%- endfor %}
+        </ol>
+        {%- endif %}
+        <p class="actions"><a class="btn" href="/blog/">All posts <span aria-hidden="true">→</span></a><a class="btn" href="/blog/feed.xml">Follow the feed</a></p>
+      </div>
+    </section>
+  </div>
+</article>

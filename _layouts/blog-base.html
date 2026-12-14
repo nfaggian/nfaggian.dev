@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+{% include blog-head.html %}
+</head>
+<body class="{{ page.body_class | default: 'blog' }}">
+{%- if page.layout == "blog-post" %}<div class="progress" aria-hidden="true"><i id="progress"></i></div>{% endif %}
+{% include blog-nav.html %}
+<main id="main">
+{{ content }}
+</main>
+{% include blog-footer.html %}
+</body>
+</html>
