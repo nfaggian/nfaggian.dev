@@ -23,9 +23,9 @@
     - title: "Ablation (artificial intelligence), Wikipedia"
       url: https://en.wikipedia.org/wiki/Ablation_(artificial_intelligence)
 
-- id: capture-rate
-  term: Capture rate
-  definition: The share of known events of interest that a system finds and backs with evidence. It is recall, defined from the point of view of the person who relies on the result. It needs a companion measure of false alarms, because flagging everything maximises it.
+- id: end-to-end-recall
+  term: End-to-end recall
+  definition: Of the things a system should have found, the share it found and backed with evidence, measured over the whole pipeline rather than one stage. It needs a companion measure of false alarms or reviewer workload, or a system can score well by flagging everything.
   sources:
     - title: "Precision and recall, Wikipedia"
       url: https://en.wikipedia.org/wiki/Precision_and_recall
@@ -64,7 +64,7 @@
 - id: entity-resolution
   term: Entity resolution
   aka: [record linkage]
-  definition: Deciding whether two references, such as a name in an article and the subject being researched, refer to the same real person or organisation.
+  definition: Deciding whether two references, such as two customer records with slightly different names and addresses, refer to the same real person or organisation.
   sources:
     - title: "Record linkage, Wikipedia"
       url: https://en.wikipedia.org/wiki/Record_linkage
@@ -87,7 +87,7 @@
 
 - id: funnel-analysis
   term: Funnel analysis
-  definition: Counting how many items enter and leave each step of a multi-step process, to see where they are lost. Borrowed from marketing, it works well for following subjects through a pipeline.
+  definition: Counting how many items enter and leave each step of a multi-step process, to see where they are lost. Borrowed from marketing, it works well for following items through a pipeline.
   sources:
     - title: "Funnel analysis, Wikipedia"
       url: https://en.wikipedia.org/wiki/Funnel_analysis
@@ -116,7 +116,7 @@
 
 - id: held-out-set
   term: Held-out set
-  aka: [test set, held-out cohort]
+  aka: [test set]
   definition: Data set aside and never used while building or tuning a system, so that results on it estimate how the system will do on data it has not seen.
   sources:
     - title: "Training, validation, and test data sets, Wikipedia"
@@ -167,3 +167,87 @@
   sources:
     - title: "Retrieval-augmented generation, Wikipedia"
       url: https://en.wikipedia.org/wiki/Retrieval-augmented_generation
+
+- id: ab-testing
+  term: A/B testing
+  aka: [split testing, online experiment]
+  definition: Comparing two versions by randomly assigning real users or cases to each and measuring the difference in outcomes. For agents, it is the most direct way to learn whether a new version helps the people who use it.
+  sources:
+    - title: "A/B testing, Wikipedia"
+      url: https://en.wikipedia.org/wiki/A/B_testing
+
+- id: benchmark-contamination
+  term: Benchmark contamination
+  aka: [data contamination, test set leakage]
+  definition: When a benchmark's tasks or answers have found their way into a model's training data, so a high score reflects memory rather than ability.
+  sources:
+    - title: "Benchmark Data Contamination of Large Language Models: A Survey (arXiv)"
+      url: https://arxiv.org/abs/2406.04244
+
+- id: inter-rater-reliability
+  term: Inter-rater reliability
+  aka: [inter-annotator agreement]
+  definition: How consistently different people grade the same items. It sets a practical ceiling on any automated score, because no judge can be checked against experts more precisely than the experts agree with each other.
+  sources:
+    - title: "Inter-rater reliability, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Inter-rater_reliability
+
+- id: llm-as-a-judge
+  term: LLM-as-a-judge
+  aka: [model-graded evaluation]
+  definition: Using a language model to grade outputs against a rubric or to pick the better of two outputs. It scales to open-ended work, but has known biases, such as favouring the first or the longer answer, so it needs calibrating against people.
+  sources:
+    - title: "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (arXiv)"
+      url: https://arxiv.org/abs/2306.05685
+
+- id: pairwise-comparison
+  term: Pairwise comparison
+  aka: [preference ranking, side-by-side comparison]
+  definition: Judging two items side by side and recording which is better, then combining many such judgements into a ranking, for example with a rating system like Elo.
+  sources:
+    - title: "Pairwise comparison (psychology), Wikipedia"
+      url: https://en.wikipedia.org/wiki/Pairwise_comparison_(psychology)
+    - title: "Elo rating system, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Elo_rating_system
+    - title: "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference (arXiv)"
+      url: https://arxiv.org/abs/2403.04132
+
+- id: pass-at-k
+  term: pass@k and pass^k
+  definition: Two ways to score repeated attempts at the same task. pass@k is the chance that at least one of k attempts succeeds; pass^k is the chance that all k succeed, a stricter measure of reliability.
+  sources:
+    - title: "Evaluating Large Language Models Trained on Code, which popularised pass@k (arXiv)"
+      url: https://arxiv.org/abs/2107.03374
+    - title: "τ-bench, which introduces pass^k (arXiv)"
+      url: https://arxiv.org/abs/2406.12045
+
+- id: prompt-injection
+  term: Prompt injection
+  definition: An attack where text supplied to a model, either typed by a user or hidden in content it reads such as a web page, an email or a document, overrides the instructions it was given.
+  sources:
+    - title: "Prompt injection, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Prompt_injection
+
+- id: red-teaming
+  term: Red teaming
+  aka: [adversarial testing]
+  definition: Deliberately trying to make a system fail, misbehave or be misused, to find the worst cases before others do. Its findings are cases to fix and test, not a success rate.
+  sources:
+    - title: "Red team, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Red_team
+
+- id: trajectory-evaluation
+  term: Trajectory evaluation
+  aka: [process evaluation]
+  definition: Grading the steps an agent took, such as which tools it called, in what order and at what cost, rather than only its final answer.
+  sources:
+    - title: "TRAJECT-Bench: A Trajectory-Aware Benchmark for Evaluating Agentic Tool Use (arXiv)"
+      url: https://arxiv.org/abs/2510.04550
+
+- id: user-simulation
+  term: User simulation
+  aka: [simulated user]
+  definition: Having a model play the part of a user so that an agent can be tested in conversations without real people. It makes testing repeatable, but simulated users tend to be more patient and predictable than real ones.
+  sources:
+    - title: "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (arXiv)"
+      url: https://arxiv.org/abs/2406.12045
