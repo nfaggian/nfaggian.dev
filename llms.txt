@@ -1,10 +1,10 @@
 # Nathan Faggian
 
-> Dr Nathan Faggian is an engineering leader for production and applied AI, based in Melbourne, Australia and working across Asia Pacific. He leads the Google Cloud engineers who take AI from pilot into everyday use for large enterprises.
+> Dr Nathan Faggian is an engineering leader for production and applied AI, based in Melbourne, Australia and working across Asia Pacific. He leads the Google Cloud Consulting team of engineers who take AI from pilot into everyday use for large enterprises.
 
 ## Summary
 
-- Role: Head of Forward Deployed Engineering, Asia Pacific, at Google Cloud.
+- Role: Head of Forward Deployed Engineering, Asia Pacific, in Google Cloud Consulting.
 - Focus: taking enterprise AI, including generative AI and AI agents, from pilot into production across Australia, Singapore, Japan, Korea, India and Greater China.
 - Scale: 200+ AI programs executed across Asia Pacific since 2021.
 - Background: PhD in computer vision (Monash University); brain-imaging research at the University of Melbourne; forecast verification for weather and bushfire services at the Bureau of Meteorology; 15+ years building AI systems.
