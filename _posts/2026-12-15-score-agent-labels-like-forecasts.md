@@ -3,6 +3,7 @@ title: "Score agent labels like forecasts"
 description: "Forecasters have scored categorical forecasts for decades. Their contingency tables and skill scores catch failures in agent classifiers that a single accuracy figure hides."
 tags: [evaluation, verification, agents]
 glossary: [forecast-verification, contingency-table, distributions-approach, accuracy, heidke-skill-score, cohens-kappa, ordinal-data, gerrity-score, equitable-score, hit-rate]
+reading: [jwgfvr-faq]
 math: true
 ---
 

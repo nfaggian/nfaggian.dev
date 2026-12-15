@@ -178,6 +178,10 @@ section.block.preface{padding-bottom:0}
 .gterm .gmeta{margin-top:10px;font-size:.88rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
 .gterm .gmeta span{font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding-top:2px}
 .gterm .gmeta a,.terms a{color:var(--accent)}
+/* reading list page */
+.gterm dt a{color:inherit;text-decoration:none}
+.gterm dt a:hover{color:var(--accent);text-decoration:underline}
+.gterm .rcite{font:400 .82rem var(--mono);color:var(--faint);margin-bottom:8px}
 .prose .terms{margin:2.4em 0 0;padding-top:1.4em;border-top:1px solid var(--line)}
 .prose .terms small{display:block;font:500 .72rem var(--mono);letter-spacing:.1em;color:var(--accent);margin-bottom:10px;text-transform:uppercase}
 .prose .terms p{display:flex;flex-wrap:wrap;gap:8px;margin:0}

@@ -4,6 +4,7 @@ date: 2026-12-15 08:30:00 +1100
 description: "Most ways of evaluating an agent are variations on eight patterns. What each one measures, where it fits, how it misleads, and how they fit together."
 tags: [evaluation, agents]
 glossary: [benchmark-contamination, pass-at-k, user-simulation, llm-as-a-judge, inter-rater-reliability, cohens-kappa, pairwise-comparison, trajectory-evaluation, goodharts-law, red-teaming, prompt-injection, ab-testing, held-out-set]
+reading: [contamination-survey, swe-bench, tau-bench, chen-2021-codex, zheng-2023-judge, chatbot-arena]
 ---
 
 Ask ten teams how they evaluate their agents and you will hear ten different answers. Listen for long enough and the same few patterns come back. I think of them as archetypes: each answers a different question, and each misleads in its own way.

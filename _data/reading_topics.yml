@@ -1,0 +1,9 @@
+# Topics for the reading list, in the order they appear on the page.
+- id: benchmarks
+  name: Benchmarks for agents
+- id: judges
+  name: Judges and human preference
+- id: noise
+  name: Noise, selection and reusing test sets
+- id: weather
+  name: Lessons from weather forecasting

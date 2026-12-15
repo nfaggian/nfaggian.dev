@@ -1,0 +1,175 @@
+# Reading list for the blog: the papers, reports and references that posts cite.
+# Each post lists the ids it cites in its front matter under `reading:`.
+# The reading list page shows an entry only once a published post cites it,
+# so a queued post's sources appear on the day it goes live.
+# `topic` must match one of the topic ids in _data/reading_topics.yml.
+
+- id: swe-bench
+  topic: benchmarks
+  authors: Jimenez et al.
+  year: 2023
+  title: "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"
+  venue: arXiv
+  url: https://arxiv.org/abs/2310.06770
+  note: A benchmark built from real GitHub issues, graded by whether the project's own tests pass after the agent's fix.
+
+- id: tau-bench
+  topic: benchmarks
+  authors: Yao et al.
+  year: 2024
+  title: "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains"
+  venue: arXiv
+  url: https://arxiv.org/abs/2406.12045
+  note: A sandbox for customer service agents, with a simulated customer, graded on the state the database ends up in.
+
+- id: chen-2021-codex
+  topic: benchmarks
+  authors: Chen et al.
+  year: 2021
+  title: Evaluating Large Language Models Trained on Code
+  venue: arXiv
+  url: https://arxiv.org/abs/2107.03374
+  note: The standard way to estimate pass@k from repeated attempts, and the paper that made the measure common.
+
+- id: contamination-survey
+  topic: benchmarks
+  authors: Xu et al.
+  year: 2024
+  title: "Benchmark Data Contamination of Large Language Models: A Survey"
+  venue: arXiv
+  url: https://arxiv.org/abs/2406.04244
+  note: A survey of how test data leaks into training data, and what that does to benchmark scores.
+
+- id: zheng-2023-judge
+  topic: judges
+  authors: Zheng et al.
+  year: 2023
+  title: Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena
+  venue: arXiv
+  url: https://arxiv.org/abs/2306.05685
+  note: The study that made using a strong model as a grader common, with its biases measured.
+
+- id: chatbot-arena
+  topic: judges
+  authors: Chiang et al.
+  year: 2024
+  title: "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference"
+  venue: arXiv
+  url: https://arxiv.org/abs/2403.04132
+  note: Ranking models from people's pairwise votes, at scale.
+
+- id: verga-2024-juries
+  topic: judges
+  authors: Verga et al.
+  year: 2024
+  title: "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models"
+  venue: arXiv
+  url: https://arxiv.org/abs/2404.18796
+  note: A panel of smaller judges from different model families agreed with people better than one large judge, at lower cost.
+
+- id: bjarnason-2026
+  topic: noise
+  authors: Bjarnason et al.
+  year: 2026
+  title: On Randomness in Agentic Evals
+  venue: arXiv
+  url: https://arxiv.org/abs/2602.07150
+  note: How much an agent's score moves between runs of the same eval, measured across 60,000 trajectories.
+
+- id: miller-2024-error-bars
+  topic: noise
+  authors: Miller
+  year: 2024
+  title: "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations"
+  venue: arXiv
+  url: https://arxiv.org/abs/2411.00640
+  note: A practical case for reporting standard errors and paired comparisons on every eval.
+
+- id: cawley-talbot-2010
+  topic: noise
+  authors: Cawley and Talbot
+  year: 2010
+  title: On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation
+  venue: Journal of Machine Learning Research
+  url: https://www.jmlr.org/papers/v11/cawley10a.html
+  note: Noise in the score you select on can cause overfitting as large as the real differences between methods.
+
+- id: dwork-2015
+  topic: noise
+  authors: Dwork et al.
+  year: 2015
+  title: Generalization in Adaptive Data Analysis and Holdout Reuse
+  venue: arXiv
+  url: https://arxiv.org/abs/1506.02629
+  note: Why reusing a test set to make decisions makes it overstate performance, and how to reuse it safely.
+
+- id: blum-hardt-2015
+  topic: noise
+  authors: Blum and Hardt
+  year: 2015
+  title: "The Ladder: A Reliable Leaderboard for Machine Learning Competitions"
+  venue: arXiv
+  url: https://arxiv.org/abs/1502.04585
+  note: A leaderboard that only reports a better score when the gain is real, to stop people climbing the test set.
+
+- id: roelofs-2019
+  topic: noise
+  authors: Roelofs et al.
+  year: 2019
+  title: A Meta-Analysis of Overfitting in Machine Learning
+  venue: NeurIPS
+  url: https://papers.nips.cc/paper/9117-a-meta-analysis-of-overfitting-in-machine-learning
+  note: Over a hundred Kaggle competitions showed little test-set overfitting, a counterweight to the theory of adaptive overfitting.
+
+- id: karwowski-2023
+  topic: noise
+  authors: Karwowski et al.
+  year: 2023
+  title: Goodhart's Law in Reinforcement Learning
+  venue: arXiv
+  url: https://arxiv.org/abs/2310.09144
+  note: Formal work showing that optimising an imperfect proxy past a point often makes the true objective worse.
+
+- id: jwgfvr-faq
+  topic: weather
+  authors: Joint Working Group on Forecast Verification Research (JWGFVR)
+  title: "Forecast verification: methods, issues and FAQ"
+  venue: Web reference
+  url: https://jwgfvr.github.io/forecastverification/
+  note: A broad reference on scoring forecasts, from contingency tables to the value of a forecast to its users.
+
+- id: leutbecher-palmer-2007
+  topic: weather
+  authors: Leutbecher and Palmer
+  year: 2007
+  title: Ensemble forecasting
+  venue: ECMWF Technical Memorandum
+  url: https://www.ecmwf.int/node/10729
+  note: How ensemble forecasts are built, and why the spread between members carries information about uncertainty.
+
+- id: hagedorn-2005
+  topic: weather
+  authors: Hagedorn et al.
+  year: 2005
+  title: "The rationale behind the success of multi-model ensembles in seasonal forecasting – I. Basic concept"
+  venue: Tellus A
+  url: https://tellusjournal.org/articles/10.3402/tellusa.v57i3.14657
+  note: Why a mix of different models is more reliable than the best single model.
+
+- id: buizza-2018
+  topic: weather
+  authors: Buizza et al.
+  year: 2018
+  title: The development and evaluation process followed at ECMWF to upgrade the Integrated Forecasting System (IFS)
+  venue: ECMWF Technical Memorandum
+  url: https://www.ecmwf.int/sites/default/files/elibrary/2018/18658-development-and-evaluation-process-followed-ecmwf-upgrade-integrated-forecasting-system-ifs.pdf
+  note: How a weather centre tests a model upgrade on a scorecard before it goes live.
+
+- id: geer-2015
+  topic: weather
+  authors: Geer
+  year: 2015
+  title: Significance of changes in medium-range forecast scores
+  venue: ECMWF Technical Memorandum
+  url: https://www.ecmwf.int/node/15287
+  note: How large a change in forecast scores has to be before it is real, and the trap of testing many scores at once.

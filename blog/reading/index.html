@@ -1,0 +1,57 @@
+---
+layout: blog-base
+title: Reading list
+description: "The papers, reports and references cited across the blog, grouped by topic, with the posts that cite each one."
+---
+{%- comment -%}
+  An entry shows only once a published post lists its id under `reading:`,
+  so the list grows with each post.
+{%- endcomment -%}
+{%- assign shown = 0 %}
+{%- for r in site.data.reading %}{% for post in site.posts %}{% if post.reading contains r.id %}{% assign shown = shown | plus: 1 %}{% break %}{% endif %}{% endfor %}{% endfor %}
+<header class="hero hero-sm" id="top">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="container">
+    <p class="eyebrow"><a href="/blog/">Blog</a> · Reference</p>
+    <h1>Reading list</h1>
+    <p class="tagline">The papers and reports the posts lean on, <span>for going deeper</span>. It grows with each post.</p>
+  </div>
+</header>
+
+<div class="container">
+  <section class="block" id="reading">
+    <div class="label">
+      <small>By topic</small><h2>{{ shown }} {% if shown == 1 %}source{% else %}sources{% endif %}</h2>
+      <p class="count gletters">{% for tp in site.data.reading_topics %}{% assign items = site.data.reading | where: "topic", tp.id %}{% assign n = 0 %}{% for r in items %}{% for post in site.posts %}{% if post.reading contains r.id %}{% assign n = n | plus: 1 %}{% break %}{% endif %}{% endfor %}{% endfor %}{% if n > 0 %}<a href="#{{ tp.id }}">{{ tp.name }}</a>{% endif %}{% endfor %}</p>
+      <p class="count">Definitions of the terms are in the <a href="/blog/glossary/">glossary</a>.</p>
+    </div>
+    <div>
+      {%- for tp in site.data.reading_topics %}
+      {%- assign items = site.data.reading | where: "topic", tp.id %}
+      {%- capture entries %}
+        {%- for r in items %}
+        {%- assign used = "" | split: "" %}
+        {%- for post in site.posts reversed %}{% if post.reading contains r.id %}{% assign used = used | push: post %}{% endif %}{% endfor %}
+        {%- if used.size > 0 %}
+          <div class="gterm" id="{{ r.id }}">
+            <dt><a href="{{ r.url }}" rel="noopener">{{ r.title | escape }}</a></dt>
+            <dd>
+              <p class="rcite">{{ r.authors | escape }}{% if r.year %}, {{ r.year }}{% endif %}{% if r.venue %} · {{ r.venue | escape }}{% endif %}</p>
+              <p>{{ r.note | escape }}</p>
+              <p class="gmeta"><span>Cited in</span>{% for post in used %}<a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>{% endfor %}</p>
+            </dd>
+          </div>
+        {%- endif %}
+        {%- endfor %}
+      {%- endcapture %}
+      {%- if entries contains "gterm" %}
+      <div class="gletter" id="{{ tp.id }}">
+        <h2 class="gl">{{ tp.name | upcase }}</h2>
+        <dl class="glossary">{{ entries }}
+        </dl>
+      </div>
+      {%- endif %}
+      {%- endfor %}
+    </div>
+  </section>
+</div>
