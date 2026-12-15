@@ -251,3 +251,88 @@
   sources:
     - title: "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (arXiv)"
       url: https://arxiv.org/abs/2406.12045
+
+- id: adaptive-overfitting
+  term: Adaptive overfitting
+  aka: [test set reuse, holdout reuse]
+  definition: Overfitting that builds up when the same test data is used again and again to make decisions, so that the decisions slowly fit that data and its score overstates how well the system will do on new data.
+  sources:
+    - title: "Generalization in Adaptive Data Analysis and Holdout Reuse (arXiv)"
+      url: https://arxiv.org/abs/1506.02629
+    - title: "The Ladder: A Reliable Leaderboard for Machine Learning Competitions (arXiv)"
+      url: https://arxiv.org/abs/1502.04585
+    - title: "A Meta-Analysis of Overfitting in Machine Learning (NeurIPS 2019)"
+      url: https://papers.nips.cc/paper/9117-a-meta-analysis-of-overfitting-in-machine-learning
+
+- id: ensemble-forecasting
+  term: Ensemble forecasting
+  aka: [ensemble prediction, multi-model ensemble]
+  definition: Running a forecast model many times from slightly different starting conditions, or running several different models, and using the set of results. Averaged over many cases, the ensemble mean has lower error than a single run, because errors that are not shared partly cancel.
+  sources:
+    - title: "Ensemble forecasting, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Ensemble_forecasting
+    - title: "Ensemble forecasting, ECMWF Technical Memorandum 514 (Leutbecher and Palmer)"
+      url: https://www.ecmwf.int/node/10729
+
+- id: ensemble-spread
+  term: Ensemble spread
+  definition: How far the members of an ensemble disagree. A large spread signals an uncertain forecast; a small spread signals more confidence.
+  sources:
+    - title: "Ensemble forecasting, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Ensemble_forecasting
+
+- id: hill-climbing
+  term: Hill climbing
+  aka: [greedy local search]
+  definition: Improving something one small step at a time, keeping each step only if it scores better than the last. Simple and effective, but it can climb noise or settle on a local peak.
+  sources:
+    - title: "Hill climbing, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Hill_climbing
+    - title: "Optimal resampling for the noisy OneMax problem (arXiv)"
+      url: https://arxiv.org/abs/1607.06641
+
+- id: llm-jury
+  term: LLM jury
+  aka: [panel of LLM judges, PoLL]
+  definition: Several language models, ideally from different model families, grading the same output and pooling their verdicts. Judges that fail in different ways can cancel each other's biases; judges that share a blind spot cannot.
+  sources:
+    - title: "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models (arXiv)"
+      url: https://arxiv.org/abs/2404.18796
+
+- id: multiple-comparisons
+  term: Multiple comparisons problem
+  aka: [multiplicity, multiple testing]
+  definition: The more tests you run, the more likely some will look significant by chance. Scorecards with many measures need a correction for this, or false wins become routine.
+  sources:
+    - title: "Multiple comparisons problem, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Multiple_comparisons_problem
+    - title: "Significance of changes in medium-range forecast scores, ECMWF Technical Memorandum 766 (Geer)"
+      url: https://www.ecmwf.int/node/15287
+
+- id: paired-difference-test
+  term: Paired difference test
+  aka: [paired t-test]
+  definition: Comparing two systems on the same items and testing the item-by-item differences, which removes the variation between items and makes real differences easier to detect.
+  sources:
+    - title: "Paired difference test, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Paired_difference_test
+    - title: "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations (arXiv)"
+      url: https://arxiv.org/abs/2411.00640
+
+- id: verification-scorecard
+  term: Verification scorecard
+  aka: [scorecard]
+  definition: A summary table comparing a candidate forecast system with the current one across many variables, regions and lead times, marking where differences are statistically significant. Weather centres use it to decide whether a model upgrade goes live.
+  sources:
+    - title: "The development and evaluation process followed at ECMWF to upgrade the IFS, Technical Memorandum 829 (Buizza et al.)"
+      url: https://www.ecmwf.int/sites/default/files/elibrary/2018/18658-development-and-evaluation-process-followed-ecmwf-upgrade-integrated-forecasting-system-ifs.pdf
+
+- id: winners-curse
+  term: Winner's curse
+  aka: [selection bias]
+  definition: When you pick the best of several noisy measurements, the winner's score tends to overstate its true value, because it was picked partly for its luck. Keeping only the changes that scored higher has the same effect.
+  sources:
+    - title: "Winner's curse, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Winner%27s_curse
+    - title: "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation (JMLR)"
+      url: https://www.jmlr.org/papers/v11/cawley10a.html
