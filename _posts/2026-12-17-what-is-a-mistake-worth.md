@@ -15,9 +15,9 @@ This is the fifth post in a short series on evaluating agents. [One number to tr
 
 ## The cost-loss model
 
-The [cost-loss model](https://jwgfvr.github.io/forecastverification/#relative_value) is about as simple as a decision model gets. A user can take protective action at a cost $C$. If they don't act and the event happens, they suffer a loss $L$. If they act, the loss is avoided, at least in this simplified model. Nothing else matters.
+The [cost-loss model](https://jwgfvr.github.io/forecastverification/#relative_value) is about as simple as a decision model gets. A user can take protective action at a cost *C*. If they don't act and the event happens, they suffer a loss *L*. If they act, the loss is avoided, at least in this simplified model. Nothing else matters.
 
-If the user believes the event has probability $p$, acting costs $C$ and not acting costs $pL$ on average. So they should act whenever
+If the user believes the event has probability *p*, acting costs *C* and not acting costs *pL* on average. So they should act whenever
 
 $$
 p > \frac{C}{L}
@@ -35,9 +35,9 @@ Here are two people who use the same forecast of heavy rain. The numbers are ill
 
 ## Relative value
 
-To compare forecasts for a given user, forecasters measure expected expense, in units of the loss $L$, against two reference points ([Richardson, 2000](https://doi.org/10.1002/qj.49712656313)). The first is the best the user can do with no forecast at all: always act or never act, whichever is cheaper. With a ratio $\alpha = C/L$ and base rate $\bar{o}$, that costs $\min(\alpha, \bar{o})$. The events company should always hire the marquee, and the cyclist should always ride. The second reference is a perfect forecast, which acts only when it rains and costs $\alpha \bar{o}$.
+To compare forecasts for a given user, forecasters measure expected expense, in units of the loss *L*, against two reference points ([Richardson, 2000](https://doi.org/10.1002/qj.49712656313)). The first is the best the user can do with no forecast at all: always act or never act, whichever is cheaper. With a ratio *α* = *C*/*L* and base rate *ō*, that costs min(*α*, *ō*). The events company should always hire the marquee, and the cyclist should always ride. The second reference is a perfect forecast, which acts only when it rains and costs *αō*.
 
-A forecast that warns of rain with [hit rate](https://en.wikipedia.org/wiki/Sensitivity_and_specificity) $H$ and false alarm rate $F$, the share of dry days with a warning, costs
+A forecast that warns of rain with [hit rate](https://en.wikipedia.org/wiki/Sensitivity_and_specificity) *H* and false alarm rate *F*, the share of dry days with a warning, costs
 
 $$
 E = F\alpha(1-\bar{o}) + H\alpha\bar{o} + (1-H)\bar{o}
@@ -68,15 +68,15 @@ Neither warning is the better one. Each is better for one user. An accuracy figu
 
 ## Peak value and a familiar score
 
-If you plot relative value against the cost-loss ratio, the curve peaks where the ratio equals the base rate. At that point the value is exactly $H - F$, the hit rate minus the false alarm rate. Forecasters call it the [Peirce skill score](https://en.wikipedia.org/wiki/Youden%27s_J_statistic), and statisticians know it as Youden's J. For the two warnings above, the peaks are 0.7 and 0.55.
+If you plot relative value against the cost-loss ratio, the curve peaks where the ratio equals the base rate. At that point the value is exactly *H* − *F*, the hit rate minus the false alarm rate. Forecasters call it the [Peirce skill score](https://en.wikipedia.org/wiki/Youden%27s_J_statistic), and statisticians know it as Youden's J. For the two warnings above, the peaks are 0.7 and 0.55.
 
 So the Peirce skill score is not an arbitrary choice: it is the most value a given yes or no forecast can give any user. Users whose ratio is far from the base rate get less, and sometimes nothing at all. That is why one score can't tell you whether a forecast, or an agent, is worth using for a particular person.
 
 ## Probabilities serve every user at once
 
-A yes or no warning has one threshold baked in, so it can only suit some users. A [chance of rain](https://en.wikipedia.org/wiki/Probability_of_precipitation) lets each user choose their own threshold, $p > C/L$. The events company hires a marquee whenever the chance is above 5%, and the cyclist takes the train only when it is above 40%. Plotted together, the best threshold for each ratio traces an envelope over all the yes or no warnings, and that envelope is the value of the probabilistic forecast. Richardson used this to show why ensemble forecasts are worth more than a single forecast, and the argument carries straight across to agents.
+A yes or no warning has one threshold baked in, so it can only suit some users. A [chance of rain](https://en.wikipedia.org/wiki/Probability_of_precipitation) lets each user choose their own threshold, *p* > *C*/*L*. The events company hires a marquee whenever the chance is above 5%, and the cyclist takes the train only when it is above 40%. Plotted together, the best threshold for each ratio traces an envelope over all the yes or no warnings, and that envelope is the value of the probabilistic forecast. Richardson used this to show why ensemble forecasts are worth more than a single forecast, and the argument carries straight across to agents.
 
-There is a catch. The rule $p > C/L$ only works if the probabilities are [calibrated](https://en.wikipedia.org/wiki/Probabilistic_classification#Probability_calibration): on all the days the forecast gives a 30% chance of rain, it should rain on about 30% of them. Forecasters check this with a reliability diagram. Language models are often not calibrated out of the box, so a probability from an agent needs the same check before anyone sets a threshold with it.
+There is a catch. The rule *p* > *C*/*L* only works if the probabilities are [calibrated](https://en.wikipedia.org/wiki/Probabilistic_classification#Probability_calibration): on all the days the forecast gives a 30% chance of rain, it should rain on about 30% of them. Forecasters check this with a reliability diagram. Language models are often not calibrated out of the box, so a probability from an agent needs the same check before anyone sets a threshold with it.
 
 ## From rain to agents
 
