@@ -336,3 +336,53 @@
       url: https://en.wikipedia.org/wiki/Winner%27s_curse
     - title: "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation (JMLR)"
       url: https://www.jmlr.org/papers/v11/cawley10a.html
+
+- id: base-rate
+  term: Base rate
+  aka: [prevalence, climatological frequency, prior probability]
+  definition: How often the event happens across all cases, before looking at any evidence about a particular case. When the event is rare, even a low false alarm rate can produce more false alarms than hits, which is why scores and decisions need to know it.
+  sources:
+    - title: "Base rate, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Base_rate
+
+- id: cost-loss-model
+  term: Cost-loss model
+  aka: [cost/loss ratio, static cost-loss model]
+  definition: A simple decision model from weather forecasting. A user can act at a cost C to avoid a loss L if the event happens, so acting pays when the event's probability is greater than C/L. The ratio C/L describes the user, and different users of the same forecast have different ratios.
+  sources:
+    - title: "Forecast verification: methods, issues and FAQ, relative value (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/#relative_value
+    - title: "Skill and relative economic value of the ECMWF Ensemble Prediction System (Richardson, 2000)"
+      url: https://doi.org/10.1002/qj.49712656313
+
+- id: peirce-skill-score
+  term: Peirce skill score
+  aka: [Hanssen-Kuipers discriminant, true skill statistic, Youden's J]
+  definition: The hit rate minus the false alarm rate for a yes or no forecast. It is zero for random or constant forecasts, and it equals the highest relative value the forecast can give any user, reached when the user's cost-loss ratio equals the base rate.
+  sources:
+    - title: "Youden's J statistic, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Youden%27s_J_statistic
+    - title: "Forecast verification: methods, issues and FAQ (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/
+    - title: "Skill and relative economic value of the ECMWF Ensemble Prediction System (Richardson, 2000)"
+      url: https://doi.org/10.1002/qj.49712656313
+
+- id: probability-calibration
+  term: Probability calibration
+  aka: [calibration, reliability, reliability diagram]
+  definition: A model is calibrated when its probabilities match how often things happen. Of all the cases given a 10% chance, about 10% should turn out to be events. A reliability diagram plots one against the other. Choosing a threshold from costs only works with calibrated probabilities.
+  sources:
+    - title: "Probabilistic classification: probability calibration, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Probabilistic_classification#Probability_calibration
+    - title: "Forecast verification: methods, issues and FAQ (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/
+
+- id: relative-value
+  term: Relative value
+  aka: [value score, economic value]
+  definition: How much of the benefit of a perfect forecast a forecast delivers to a user with a given cost-loss ratio, compared with always or never acting. One is perfect, zero is no better than no forecast, and a negative value means the user would do better ignoring it.
+  sources:
+    - title: "Skill and relative economic value of the ECMWF Ensemble Prediction System (Richardson, 2000)"
+      url: https://doi.org/10.1002/qj.49712656313
+    - title: "Forecast verification: methods, issues and FAQ, relative value (JWGFVR)"
+      url: https://jwgfvr.github.io/forecastverification/#relative_value

@@ -173,3 +173,12 @@
   venue: ECMWF Technical Memorandum
   url: https://www.ecmwf.int/node/15287
   note: How large a change in forecast scores has to be before it is real, and the trap of testing many scores at once.
+
+- id: richardson-2000
+  topic: weather
+  authors: Richardson
+  year: 2000
+  title: Skill and relative economic value of the ECMWF ensemble prediction system
+  venue: Quarterly Journal of the Royal Meteorological Society
+  url: https://doi.org/10.1002/qj.49712656313
+  note: The relative value of a forecast to users with different costs and losses.
