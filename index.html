@@ -75,7 +75,7 @@ p a,li a{color:var(--accent)} p a:hover,li a:hover{text-decoration:underline;tex
 .nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .nav .container{display:flex;align-items:center;justify-content:space-between;height:60px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em}
-.brand i{width:30px;height:30px;border-radius:8px;font-size:.72rem!important;background:var(--accent);display:grid;place-items:center;font:600 .62rem var(--mono);color:var(--accent-ink);font-style:normal}
+.brand img{width:30px;height:30px;border-radius:8px;display:block}
 .nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-size:.9rem;color:var(--muted)}
 .nav ul a{color:var(--muted)} .nav ul a:hover{color:var(--text);text-decoration:none}
 .nav ul a.cta{color:var(--text)}
@@ -331,7 +331,7 @@ footer .container{display:flex;justify-content:space-between;gap:24px;flex-wrap:
 <body>
 <nav class="nav" aria-label="Main">
   <div class="container">
-    <a class="brand" href="#top" aria-label="Home"><i>NF</i></a>
+    <a class="brand" href="#top" aria-label="Home"><img src="favicon-192.png" alt="" width="30" height="30"></a>
     <ul>
       <li><a href="/blog/">Blog</a></li>
       <li><button class="theme" id="theme" type="button" aria-pressed="false" aria-label="Dark mode" title="Toggle light/dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button></li>
