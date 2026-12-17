@@ -33,7 +33,9 @@
 <meta name="twitter:image" content="{{ img | absolute_url }}">
 <link rel="alternate" type="application/atom+xml" href="{{ '/blog/feed.xml' | absolute_url }}" title="Nathan Faggian · Blog">
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0b0d0e">
 {%- if page.layout == "blog-post" %}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"description":{{ desc | jsonify }},"datePublished":"{{ page.date | date_to_xmlschema }}","dateModified":"{{ page.last_modified_at | default: page.date | date_to_xmlschema }}","url":"{{ canonical }}","mainEntityOfPage":"{{ canonical }}","image":"{{ img | absolute_url }}","inLanguage":"en-AU","author":{"@type":"Person","@id":"https://faggian.dev/#person","name":"Nathan Faggian","url":"https://faggian.dev/"},"isPartOf":{"@type":"Blog","@id":"https://faggian.dev/blog/#blog","url":"https://faggian.dev/blog/","name":"Nathan Faggian · Blog"}}</script>
