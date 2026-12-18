@@ -386,3 +386,28 @@
       url: https://doi.org/10.1002/qj.49712656313
     - title: "Forecast verification: methods, issues and FAQ, relative value (JWGFVR)"
       url: https://jwgfvr.github.io/forecastverification/#relative_value
+
+- id: golden-set
+  term: Golden set
+  aka: [reference set, gold standard]
+  definition: A set of examples whose correct answers people have checked, used as the reference when scoring a system. It describes the work as it was when the set was made.
+  sources:
+    - title: "Ground truth, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Ground_truth
+
+- id: dataset-shift
+  term: Dataset shift
+  aka: [distribution shift]
+  definition: When the data a system sees in use differs from the data it was built and tested on, so results from testing no longer describe how it performs. A common form is a change in the inputs alone, called covariate shift.
+  sources:
+    - title: "Dataset shift, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Dataset_shift
+    - title: "WILDS: A Benchmark of in-the-Wild Distribution Shifts (arXiv)"
+      url: https://arxiv.org/abs/2012.07421
+
+- id: concept-drift
+  term: Concept drift
+  definition: When the relationship between an input and its right answer changes over time, for example after a policy or a price changes, so answers that were correct become wrong.
+  sources:
+    - title: "Concept drift, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Concept_drift

@@ -5,5 +5,7 @@
   name: Judges and human preference
 - id: noise
   name: Noise, selection and reusing test sets
+- id: shift
+  name: Drift and real use
 - id: weather
   name: Lessons from weather forecasting

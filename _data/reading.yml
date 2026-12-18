@@ -182,3 +182,57 @@
   venue: Quarterly Journal of the Royal Meteorological Society
   url: https://doi.org/10.1002/qj.49712656313
   note: The relative value of a forecast to users with different costs and losses.
+
+- id: recht-2019
+  topic: shift
+  authors: Recht et al.
+  year: 2019
+  title: Do ImageNet Classifiers Generalize to ImageNet?
+  venue: ICML
+  url: https://arxiv.org/abs/1902.10811
+  note: New test sets built the same way as the old ones lowered every model's accuracy but mostly kept their order.
+
+- id: koh-2021-wilds
+  topic: shift
+  authors: Koh et al.
+  year: 2021
+  title: "WILDS: A Benchmark of in-the-Wild Distribution Shifts"
+  venue: ICML
+  url: https://arxiv.org/abs/2012.07421
+  note: Real shifts between hospitals, regions and years, and how much performance models lose across them.
+
+- id: kiela-2021-dynabench
+  topic: shift
+  authors: Kiela et al.
+  year: 2021
+  title: "Dynabench: Rethinking Benchmarking in NLP"
+  venue: NAACL
+  url: https://arxiv.org/abs/2104.14337
+  note: Why static benchmarks saturate, and a benchmark that people keep adding hard examples to.
+
+- id: white-2024-livebench
+  topic: benchmarks
+  authors: White et al.
+  year: 2025
+  title: "LiveBench: A Challenging, Contamination-Limited LLM Benchmark"
+  venue: ICLR
+  url: https://arxiv.org/abs/2406.19314
+  note: A benchmark that releases new questions regularly to limit how much of it can leak into training data.
+
+- id: rabanser-2019
+  topic: shift
+  authors: Rabanser, Günnemann and Lipton
+  year: 2019
+  title: "Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift"
+  venue: NeurIPS
+  url: https://arxiv.org/abs/1810.11953
+  note: A comparison of ways to detect that incoming data has shifted, before any labels arrive.
+
+- id: sculley-2015
+  topic: shift
+  authors: Sculley et al.
+  year: 2015
+  title: Hidden Technical Debt in Machine Learning Systems
+  venue: NeurIPS
+  url: https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems
+  note: The hidden costs of running machine learning in production, including feedback loops and monitoring.
