@@ -38,7 +38,7 @@ To be fair to the evidence, on large public test sets this effect has turned out
 
 ### Climbing the wrong hill
 
-The score is a stand-in for what you want. Push on it long enough and the two come apart, which is [Goodhart's law](https://en.wikipedia.org/wiki/Goodhart%27s_law): there is formal work showing that in reinforcement learning, optimising an imperfect proxy past a certain point often makes true performance worse ([Karwowski et al., 2023](https://arxiv.org/abs/2310.09144)). An eval set also goes stale as the work and the users change. A climb can be perfectly honest and still head somewhere nobody needs.
+The score is a stand-in for what you want. Push on it long enough and the two come apart, which is [Goodhart's law](https://en.wikipedia.org/wiki/Goodhart%27s_law): there is formal work showing that in reinforcement learning, optimising an imperfect proxy past a certain point can make true performance worse ([Karwowski et al., 2023](https://arxiv.org/abs/2310.09144)). An eval set also goes stale as the work and the users change. A climb can be perfectly honest and still head somewhere nobody needs.
 
 ## What forecasters do instead
 

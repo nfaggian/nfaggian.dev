@@ -128,7 +128,7 @@
   title: Goodhart's Law in Reinforcement Learning
   venue: arXiv
   url: https://arxiv.org/abs/2310.09144
-  note: Formal work showing that optimising an imperfect proxy past a point often makes the true objective worse.
+  note: Formal work showing that optimising an imperfect proxy past a point can make the true objective worse.
 
 - id: jwgfvr-faq
   topic: weather
