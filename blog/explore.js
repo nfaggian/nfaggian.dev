@@ -129,8 +129,8 @@
 
   // 5. What a mistake is worth: 100 cases on a score line, and a cut-off you choose
   make.cost=el=>{
-    el.innerHTML=head('Where should the agent draw the line?','The agent scores every case from 0 to 100. Cases above your cut-off get flagged. Make misses more expensive and watch the cheapest cut-off move.')+
-      `<div class="ex-viz"></div>`+slider('cs-r','One miss costs as much as',1,50,1,10)+slider('cs-t','Your cut-off score',5,95,1,50)+
+    el.innerHTML=head('Where should the agent draw the line?','The agent scores every case from 0 to 100. Cases above your cut-off get flagged. Make misses more expensive and watch the cost curve, and its lowest point, move.')+
+      `<div class="ex-viz"></div>`+slider('cs-r','One miss costs as much as',1,20,1,10)+slider('cs-t','Your cut-off score',5,95,1,50)+
       `<div class="ex-bigs" id="cs-b"></div><p class="ex-act"><button type="button" class="ex-btn">Move to the cheapest cut-off</button></p>`+
       legend([['k-hit','Issue caught'],['k-miss','Issue missed'],['k-fa','False alarm'],['k-gr','Correctly left alone']])+`<p class="ex-say"></p>`;
     // 10 real issues and 90 other cases, placed at even quantiles of two score curves
@@ -139,18 +139,23 @@
     const best=r=>{let b=[1e9,50];for(let t=5;t<=95;t++){const c=at(t,r).cost;if(c<b[0])b=[c,t];}return b[1];};
     const mostAcc=()=>{let a=[0,50];for(let x=5;x<=95;x++){const v=at(x,1).acc;if(v>a[0])a=[v,x];}return a[1];};
     const draw=()=>{const t=+$(el,'#cs-t').value,r=+$(el,'#cs-r').value;$(el,'#cs-t-o').textContent=t;$(el,'#cs-r-o').textContent=r===1?'1 false alarm':`${r} false alarms`;
-      const b=best(r),ac=mostAcc(),w=width(el),l=12,pw=w-24,X=v=>l+v/100*pw,h=200;
+      const b=best(r),ac=mostAcc(),w=width(el),l=12,pw=w-24,X=v=>l+v/100*pw,h=262;
       let g=`<rect class="ex-zone" x="${X(t)}" y="8" width="${X(100)-X(t)}" height="132" rx="6"/>`+T(X(100)-6,22,'flagged','ex-tn','end');
       g+=T(l,48,'Real issues','ex-tl');const r1=rng(3);
       iss.forEach(s=>{g+=`<circle class="${s>t?'ex-d-ok':'ex-d-worst'}" cx="${X(s)}" cy="${62+r1()*10}" r="6"/>`;});
       g+=T(l,96,'Everything else','ex-tl');const r2=rng(5);
       oth.forEach(s=>{g+=`<circle class="${s>t?'ex-d-fa':'ex-d-dim'}" cx="${X(s)}" cy="${108+r2()*24}" r="4.5"/>`;});
-      g+=`<line class="ex-thr" x1="${X(t)}" y1="8" x2="${X(t)}" y2="140"/>`;
-      // the axis, with where the cheapest and the most accurate cut-offs sit
-      g+=`<line class="ex-axis" x1="${l}" y1="150" x2="${w-12}" y2="150"/>`+
-        `<polygon class="ex-mark-acc" points="${X(ac)-6},168 ${X(ac)+6},168 ${X(ac)},158"/><polygon class="ex-mark-best" points="${X(b)-7},168 ${X(b)+7},168 ${X(b)},156"/>`+
-        T(X(b),184,`cheapest ${b}`,'ex-tn ex-acc','middle')+(Math.abs(b-ac)>10?T(X(ac),184,`most accurate ${ac}`,'ex-tn','middle'):b===ac?'':T(X(ac),198,`most accurate ${ac}`,'ex-tn','middle'))+
-        T(l,198,'0','ex-tn')+T(w-12,198,'100','ex-tn','end');
+      // the total cost of every possible cut-off: its shape changes as misses get dearer
+      const ts=Array.from({length:91},(_,i)=>i+5),cs=ts.map(x=>at(x,r).cost),cmax=Math.max(...cs),cy0=176,cy1=222,CY=c=>cy1-c/cmax*(cy1-cy0);
+      g+=`<line class="ex-thr" x1="${X(t)}" y1="8" x2="${X(t)}" y2="${cy1}"/>`+T(l,160,'Total cost at each cut-off','ex-tl');
+      g+=`<polyline class="ex-curve" points="${ts.map((x,i)=>`${X(x)},${CY(cs[i])}`).join(' ')}"/>`;
+      const bx=clamp(X(b),l+34,w-46);
+      g+=`<circle class="ex-dot-on" cx="${X(b)}" cy="${CY(at(b,r).cost)}" r="6"/>`+T(bx,CY(at(b,r).cost)-12,`cheapest ${b}`,'ex-tn ex-acc','middle')+
+        `<circle class="ex-you" cx="${X(t)}" cy="${CY(at(t,r).cost)}" r="6"/>`;
+      // the axis, with where the most accurate cut-off sits
+      const ax=clamp(X(ac),l+50,w-60);
+      g+=`<line class="ex-axis" x1="${l}" y1="232" x2="${w-12}" y2="232"/><polygon class="ex-mark-acc" points="${X(ac)-6},246 ${X(ac)+6},246 ${X(ac)},236"/>`+
+        T(ax,258,`most accurate ${ac}`,'ex-tn','middle')+T(l,258,'0','ex-tn')+T(w-12,258,'100','ex-tn','end');
       $(el,'.ex-viz').innerHTML=svg(w,h,g,`Cut-off ${t}; cheapest cut-off ${b}`);
       const s=at(t,r),bs=at(b,r);
       $(el,'#cs-b').innerHTML=big('Missed',s.miss,'ex-bad')+big('False alarms',s.fa,'ex-warn')+big('Cost',`${s.cost}`,s.cost===bs.cost?'ex-acc':'');
