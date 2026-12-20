@@ -1,0 +1,227 @@
+// Interactive explainers for blog posts. A post opts in with `interactive: true`
+// and places <div class="ex" data-ex="name"></div> where each one should appear.
+// Every number here comes from a small made-up model, chosen to show the idea.
+// Each box asks a question, tells you what to try, gives the answer in one line
+// (kept in view while you drag), then shows it. Colours mean the same thing everywhere:
+// green caught or right, red missed, amber false alarm, grey left alone.
+(()=>{
+  const $=(r,s)=>r.querySelector(s);
+  const pct=x=>Math.round(x*100)+'%';
+  const fix=(x,d=1)=>(Math.round(x*10**d)/10**d).toFixed(d);
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  // seeded random, so layouts look natural but stay the same on every visit
+  const rng=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  // inverse normal CDF (Acklam), used to place cases at even quantiles of a score curve
+  const qnorm=p=>{const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],
+    b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-.00778489400243029,-.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],
+    d=[.00778469570904146,.32246712907004,2.445134137143,3.75440866190742],lo=.02425;let q,r;
+    if(p<lo){q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+    if(p>1-lo){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+    q=p-.5;r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);};
+  const slider=(id,label,min,max,step,val)=>
+    `<label class="ex-row" for="${id}"><span>${label}</span><output for="${id}" id="${id}-o"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
+  const head=(q,hint)=>`<p class="ex-k">Try it</p><h4 class="ex-q">${q}</h4><p class="ex-hint">${hint}</p><p class="ex-verdict" aria-live="polite"></p>`;
+  const svg=(w,h,inner,label)=>`<svg class="ex-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`;
+  const T=(x,y,s,cls='',anchor='start')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${s}</text>`;
+  const width=el=>{const v=$(el,'.ex-viz');return Math.max(280,Math.min(720,(v&&v.clientWidth)||340));};
+  const big=(label,val,cls='')=>`<div class="ex-big ${cls}"><small>${label}</small><b>${val}</b></div>`;
+  const legend=items=>`<div class="ex-legend">${items.map(([c,t])=>`<span class="${c}">${t}</span>`).join('')}</div>`;
+  const say=(el,v,s)=>{$(el,'.ex-verdict').innerHTML=v;$(el,'.ex-say').innerHTML=s;};
+  const make={};
+
+  // 1. One number to trust: what each step passes on, and what it loses
+  make.funnel=el=>{
+    const st=[['Find','f',92],['Read','r',88],['Judge','j',80],['Report','p',96]];
+    el.innerHTML=head('How many of 100 real findings reach the person?','Each bar is a step in the pipeline. Drag a step\'s slider down and watch what it loses, and what reaches the end.')+
+      `<div class="ex-funnel"><div class="ex-fbar"><span>Start</span><div class="ex-track"><i class="keep" style="width:100%"></i></div><b>100</b></div>`+
+      st.map(([n,k,v])=>`<div class="ex-fbar" id="fb-${k}"></div>`+slider('fn-'+k,`${n} passes on`,40,100,1,v)).join('')+`</div>`+
+      legend([['k-hit','Still in'],['k-ok','Lost at this step'],['k-miss','Lost at the worst step']])+`<p class="ex-say"></p>`;
+    const draw=()=>{
+      let alive=100;const rows=[];
+      for(const [n,k] of st){const v=+$(el,'#fn-'+k).value/100;$(el,'#fn-'+k+'-o').textContent=pct(v);const next=Math.round(alive*v);rows.push([n,k,alive,next]);alive=next;}
+      const worst=rows.reduce((a,b)=>(b[2]-b[3])>(a[2]-a[3])?b:a,rows[0]);
+      for(const [n,k,before,after] of rows){const lost=before-after,bad=n===worst[0]&&lost>0;
+        $(el,'#fb-'+k).innerHTML=`<span>${n}</span><div class="ex-track"><i class="keep" style="width:${after}%"></i><i class="${bad?'gone bad':'gone'}" style="width:${lost}%"></i></div><b>${after}</b><em class="${bad?'bad':''}">${lost?`−${lost}`:''}</em>`;}
+      say(el,`<b>${alive}</b> of 100 reach the person relying on it.`,
+        alive===100?'Nothing is lost anywhere. Real pipelines are never this kind.':
+        `${st.every(([n,k])=>+$(el,'#fn-'+k).value>=75)?'Each step on its own looks fine, but the losses multiply.':'Losses multiply, and a weak step makes it worse.'} The step losing the most is <b>${worst[0]}</b>, in red, so that's where to dig first. The one number people can trust is the ${alive}, not any single step.`);};
+    el.addEventListener('input',draw);return draw;
+  };
+
+  // 2. Accuracy flatters the common answer; kappa checks against chance
+  make.kappa=el=>{
+    el.innerHTML=head('Can a useless agent get a good score?','Each square is a case. Two agents, side by side: one never flags anything, one actually works. Slide how many cases are real issues.')+
+      `<div class="ex-viz"></div>`+slider('kp-p','Real issues in 100 cases',1,50,1,10)+
+      legend([['k-hit','Issue caught'],['k-miss','Issue missed'],['k-fa','False alarm'],['k-ok','Correctly left alone']])+`<p class="ex-say"></p>`;
+    const draw=()=>{
+      const n=+$(el,'#kp-p').value;$(el,'#kp-p-o').textContent=n;
+      const r=rng(7),issue=new Set(shuffle([...Array(100).keys()],r).slice(0,n));
+      const r2=rng(11),pos=[...issue],negs=[...Array(100).keys()].filter(i=>!issue.has(i));
+      const caught=new Set(shuffle(pos,r2).slice(0,Math.round(n*.8))),fa=new Set(shuffle(negs,r2).slice(0,Math.round((100-n)*.1)));
+      const agents=[['Never flags',i=>false],['Actually works',i=>caught.has(i)||fa.has(i)]];
+      const w=width(el),gap=14,vw=(w-gap)/2,g2=2,cell=Math.min(22,(vw-9*g2)/10),gridW=cell*10+9*g2,h=cell*10+9*g2+24;
+      const stats=agents.map(([,f])=>{let tp=0,fp=0,tn=0,fn=0;for(let i=0;i<100;i++){const s=f(i),t=issue.has(i);if(s&&t)tp++;else if(s)fp++;else if(t)fn++;else tn++;}
+        const po=(tp+tn)/100,pe=((tp+fn)*(tp+fp)+(tn+fp)*(tn+fn))/1e4;return {acc:po,k:Math.max(0,pe>=1?0:(po-pe)/(1-pe))};});
+      let out='';agents.forEach(([name,f],j)=>{const ox=(vw-gridW)/2;let g=T(ox,14,name,'ex-tl');
+        for(let i=0;i<100;i++){const s=f(i),t=issue.has(i),c=s&&t?'k-hit':s?'k-fa':t?'k-miss':'k-ok';
+          g+=`<rect class="${c}" x="${ox+(i%10)*(cell+g2)}" y="${22+Math.floor(i/10)*(cell+g2)}" width="${cell}" height="${cell}" rx="${cell/4}"/>`;}
+        out+=`<div class="ex-agent">${svg(vw,h,g,`${name}: accuracy ${pct(stats[j].acc)}, skill ${Math.round(stats[j].k*100)} out of 100`)}<div class="ex-bigs ex-bigs-sm">${big('Accuracy',pct(stats[j].acc))}${big('Skill',Math.round(stats[j].k*100),'ex-acc')}</div></div>`;});
+      $(el,'.ex-viz').innerHTML=`<div class="ex-pair">${out}</div>`;
+      const [a,b]=stats,ra=Math.round(a.acc*100),rb=Math.round(b.acc*100);
+      say(el,ra>=rb?`Yes. The useless agent scores <b>${ra}%</b> accuracy, ${ra>rb?'more than':'the same as'} the one that works.`:`Not at this mix. With ${n} issues in 100, accuracy can tell them apart.`,
+        `Accuracy just counts right answers, so when issues are rare, saying "no" every time looks great. Skill, here Cohen's kappa scaled to 100, asks how much better than guessing each agent did: 0 is no better, 100 is perfect. ${ra>=rb?'It scores the useless agent at 0.':'Slide the issues down to 10 or fewer and watch accuracy stop working.'}`);};
+    el.addEventListener('input',draw);return draw;
+  };
+
+  // 3. Which kind of evaluation answers which question (my rough placement)
+  make.archetypes=el=>{
+    const A={exam:['Exam',.08,.12],sandbox:['Sandbox',.3,.3],rubric:['Rubric judge',.22,.52],panel:['Expert panel',.72,.42],
+      arena:['Arena',.5,.64],audit:['Trajectory audit',.46,.16],red:['Red team',.74,.74],field:['Field trial',.92,.94]};
+    const qs=[['Broke anything?','Did my last change break anything?',['exam','sandbox'],'The exam and the sandbox','Fixed questions and tasks with checkable answers, run on every change like regression tests. Cheap, fast, and only as good as the questions.'],
+      ['Is it any good?','Is this open-ended answer any good?',['rubric','panel'],'The rubric judge, checked by the expert panel','A model grades against a written rubric, and you check it against what experts say before you trust it at scale.'],
+      ['Which is better?','Which of two versions is better?',['arena'],'The arena','Show people or judges two answers side by side and count which one wins.'],
+      ['Why did it fail?','Why did it fail, and did it break a rule?',['audit'],'The trajectory audit','Read the steps and tool calls, not just the final answer.'],
+      ['Can it be broken?','Can someone make it misbehave?',['red'],'The red team','People who try hard to break it before you ship. What they find becomes new exam questions.'],
+      ['Does it help?','Does it actually help the people using it?',['field'],'The field trial','Real users and real work: compare versions, and watch how often people accept, edit or override what the agent does. It has the final word.']];
+    el.innerHTML=head('Which kind of evaluation answers your question?','Tap a question, or tap a dot on the map. Cheap lab checks sit bottom left; costly real use sits top right.')+
+      `<div class="ex-viz"></div><div class="ex-chips ex-chips-sm" role="group" aria-label="Questions">`+qs.map((q,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${q[0]}</button>`).join('')+`</div><p class="ex-say"></p>`;
+    let cur=0;
+    const draw=()=>{const w=width(el),h=Math.round(Math.min(300,w*.78)),l=24,ph=h-36,pw=w-l-8,on=new Set(qs[cur][2]);
+      let g=`<rect class="ex-zone" x="${l}" y="8" width="${pw}" height="${ph}" rx="10"/>`+
+        T(l+8,h-10,'cheaper, faster →','ex-tn')+T(w-8,h-10,'slower, costlier','ex-tn','end')+
+        `<text class="ex-tn" transform="translate(14 ${8+ph}) rotate(-90)">lab →</text><text class="ex-tn" text-anchor="end" transform="translate(14 8) rotate(-90)">real use</text>`;
+      for(const [k,[name,x,y]] of Object.entries(A)){const cx=l+14+x*(pw-28),cy=22+(1-y)*(ph-28),hit=on.has(k),right=x<.6;
+        g+=`<g class="ex-tap" data-k="${k}"><circle class="ex-hit" cx="${cx}" cy="${cy}" r="22"/><circle class="${hit?'ex-dot-on':'ex-dot'}" cx="${cx}" cy="${cy}" r="${hit?10:6}"/>`+T(right?cx+15:cx-15,cy+4,name,hit?'ex-tl ex-acc':'ex-tn',right?'start':'end')+`</g>`;}
+      $(el,'.ex-viz').innerHTML=svg(w,h,g,'Eight kinds of evaluation, from cheap lab checks to costly real use');
+      for(const btn of el.querySelectorAll('.ex-chips button'))btn.setAttribute('aria-pressed',String(+btn.dataset.i===cur));
+      say(el,`"${qs[cur][1]}" <b>${qs[cur][3]}.</b>`,`${qs[cur][4]} <span class="ex-note">The map is my rough placement, not a measurement.</span>`);};
+    el.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){cur=+b.dataset.i;draw();return;}
+      const t=e.target.closest('[data-k]');if(t){const i=qs.findIndex(q=>q[2].includes(t.dataset.k));if(i>=0){cur=i;draw();}}});
+    return draw;
+  };
+
+  // 4. Is the gain real, or noise? The same comparison on 20 fresh samples of cases
+  make.noise=el=>{
+    el.innerHTML=head('Is the new version really better?','Each row is the same test on a fresh sample of cases. Start with no real improvement and run new tests a few times, then add some improvement.')+
+      `<div class="ex-viz"></div><p class="ex-act"><button type="button" class="ex-btn">Run 20 new tests</button></p>`+slider('nz-d','Real improvement',0,8,1,0)+slider('nz-n','Cases in each test',50,2000,50,300)+`<p class="ex-say"></p>`;
+    const binom=(n,p,r)=>{let k=0;for(let i=0;i<n;i++)if(r()<p)k++;return k;};
+    let seed=1,runs=[];
+    const sim=()=>{const n=+$(el,'#nz-n').value,d=+$(el,'#nz-d').value/100,r=rng(seed);
+      runs=Array.from({length:20},()=>(binom(n,Math.min(.99,.75+d),r)-binom(n,.75,r))/n*100);};
+    const draw=()=>{const n=+$(el,'#nz-n').value,d=+$(el,'#nz-d').value;$(el,'#nz-n-o').textContent=n;$(el,'#nz-d-o').textContent=d?`+${d} points`:'none';
+      const half=1.96*Math.sqrt(2*.75*.25/n)*100,span=Math.max(8,Math.ceil(Math.max(half*1.7,d+half*1.3))),w=width(el),rowH=13,top=30,h=top+runs.length*rowH+30,l=8,pw=w-16,X=v=>l+(clamp(v,-span,span)+span)/(2*span)*pw;
+      let g=`<rect class="ex-band" x="${X(-half)}" y="${top-6}" width="${X(half)-X(-half)}" height="${runs.length*rowH+6}" rx="4"/>`+
+        T(X(0),12,'too close to call','ex-tn','middle')+T(X(-half),top-10,'−'+fix(half),'ex-tv','middle')+T(X(half),top-10,'+'+fix(half),'ex-tv','middle')+
+        `<line class="ex-zero" x1="${X(0)}" y1="${top-6}" x2="${X(0)}" y2="${top+runs.length*rowH}"/>`;
+      if(d>0)g+=`<line class="ex-true" x1="${X(d)}" y1="${top-6}" x2="${X(d)}" y2="${top+runs.length*rowH}"/>`;
+      let wins=0,clear=0;
+      runs.forEach((v,i)=>{const y=top+i*rowH+rowH/2-3,c=v>half?'ex-d-ok':v>0?'ex-d-fake':'ex-dot';if(v>0)wins++;if(v>half)clear++;
+        g+=`<line class="ex-stem" x1="${X(0)}" y1="${y}" x2="${X(v)}" y2="${y}"/><circle class="${c}" cx="${X(v)}" cy="${y}" r="5"/>`;});
+      g+=T(l,h-6,'← new version worse','ex-tn')+T(w-8,h-6,'new version better →','ex-tn','end');
+      $(el,'.ex-viz').innerHTML=svg(w,h,g,`${wins} of 20 tests had the new version ahead, ${clear} by more than noise`)+legend([['k-hit','Better by more than noise'],['k-fa','Looked better, but too close to call'],['k-gr','Looked worse']]);
+      say(el,d===0?`The new version looked better in <b>${wins} of 20</b> tests, and it isn't better at all.${clear?` ${clear===1?'The green one is':'The green ones are'} pure luck: about 1 test in 20 lands outside the band by chance, half of those on the better side.`:''}`:`The new version looked better in <b>${wins} of 20</b> tests, ${clear===0?'and none by more than noise.':clear===wins?'all of them by more than noise.':`and only <b>${clear}</b> by more than noise.`}`,
+        `With ${n} cases, anything inside the shaded band, about ${fix(half)} points either side, is too close to call: with no real difference, results land there 19 times in 20. ${d>0?'The dashed line is the real improvement. ':''}Only gains outside the band are worth announcing. More cases, or comparing both versions on the same cases, narrows the band.`);};
+    el.addEventListener('input',e=>{if(e.target.type==='range'){sim();draw();}});
+    $(el,'.ex-btn').addEventListener('click',()=>{seed++;sim();draw();});
+    return ()=>{if(!runs.length)sim();draw();};
+  };
+
+  // 5. What a mistake is worth: 100 cases on a score line, and a cut-off you choose
+  make.cost=el=>{
+    el.innerHTML=head('Where should the agent draw the line?','The agent scores every case from 0 to 100. Cases above your cut-off get flagged. Make misses more expensive and watch the cheapest cut-off move.')+
+      `<div class="ex-viz"></div>`+slider('cs-r','One miss costs as much as',1,50,1,10)+slider('cs-t','Your cut-off score',5,95,1,50)+
+      `<div class="ex-bigs" id="cs-b"></div><p class="ex-act"><button type="button" class="ex-btn">Move to the cheapest cut-off</button></p>`+
+      legend([['k-hit','Issue caught'],['k-miss','Issue missed'],['k-fa','False alarm'],['k-gr','Correctly left alone']])+`<p class="ex-say"></p>`;
+    // 10 real issues and 90 other cases, placed at even quantiles of two score curves
+    const iss=Array.from({length:10},(_,i)=>clamp(70+15*qnorm((i+.5)/10),1,99)),oth=Array.from({length:90},(_,i)=>clamp(35+15*qnorm((i+.5)/90),1,99));
+    const at=(t,r)=>{const miss=iss.filter(s=>s<=t).length,fa=oth.filter(s=>s>t).length;return {miss,fa,cost:fa+r*miss,acc:(100-miss-fa)/100};};
+    const best=r=>{let b=[1e9,50];for(let t=5;t<=95;t++){const c=at(t,r).cost;if(c<b[0])b=[c,t];}return b[1];};
+    const mostAcc=()=>{let a=[0,50];for(let x=5;x<=95;x++){const v=at(x,1).acc;if(v>a[0])a=[v,x];}return a[1];};
+    const draw=()=>{const t=+$(el,'#cs-t').value,r=+$(el,'#cs-r').value;$(el,'#cs-t-o').textContent=t;$(el,'#cs-r-o').textContent=r===1?'1 false alarm':`${r} false alarms`;
+      const b=best(r),ac=mostAcc(),w=width(el),l=12,pw=w-24,X=v=>l+v/100*pw,h=200;
+      let g=`<rect class="ex-zone" x="${X(t)}" y="8" width="${X(100)-X(t)}" height="132" rx="6"/>`+T(X(100)-6,22,'flagged','ex-tn','end');
+      g+=T(l,48,'Real issues','ex-tl');const r1=rng(3);
+      iss.forEach(s=>{g+=`<circle class="${s>t?'ex-d-ok':'ex-d-worst'}" cx="${X(s)}" cy="${62+r1()*10}" r="6"/>`;});
+      g+=T(l,96,'Everything else','ex-tl');const r2=rng(5);
+      oth.forEach(s=>{g+=`<circle class="${s>t?'ex-d-fa':'ex-d-dim'}" cx="${X(s)}" cy="${108+r2()*24}" r="4.5"/>`;});
+      g+=`<line class="ex-thr" x1="${X(t)}" y1="8" x2="${X(t)}" y2="140"/>`;
+      // the axis, with where the cheapest and the most accurate cut-offs sit
+      g+=`<line class="ex-axis" x1="${l}" y1="150" x2="${w-12}" y2="150"/>`+
+        `<polygon class="ex-mark-acc" points="${X(ac)-6},168 ${X(ac)+6},168 ${X(ac)},158"/><polygon class="ex-mark-best" points="${X(b)-7},168 ${X(b)+7},168 ${X(b)},156"/>`+
+        T(X(b),184,`cheapest ${b}`,'ex-tn ex-acc','middle')+(Math.abs(b-ac)>10?T(X(ac),184,`most accurate ${ac}`,'ex-tn','middle'):b===ac?'':T(X(ac),198,`most accurate ${ac}`,'ex-tn','middle'))+
+        T(l,198,'0','ex-tn')+T(w-12,198,'100','ex-tn','end');
+      $(el,'.ex-viz').innerHTML=svg(w,h,g,`Cut-off ${t}; cheapest cut-off ${b}`);
+      const s=at(t,r),bs=at(b,r);
+      $(el,'#cs-b').innerHTML=big('Missed',s.miss,'ex-bad')+big('False alarms',s.fa,'ex-warn')+big('Cost',`${s.cost}`,s.cost===bs.cost?'ex-acc':'');
+      say(el,s.cost===bs.cost?`You're at a cheapest cut-off for this person: <b>${t}</b>.`:`The cheapest cut-off for this person is about <b>${b}</b>. You're at ${t}.`,
+        `Cost counts each false alarm as 1 and each miss as ${r}. Accuracy alone would put the cut-off near ${ac}. ${b<ac?`Because a miss costs ${r} times more here, the cheapest cut-off sits lower: flag more, miss less. Same agent, a different right answer for each person relying on it.`:r>1?'At this ratio the cheapest and the most accurate cut-off still agree. Make misses dearer still and they split.':'With both mistakes costing the same, cheapest and most accurate agree. Now make misses dearer.'}`);};
+    el.addEventListener('input',draw);
+    $(el,'.ex-btn').addEventListener('click',()=>{$(el,'#cs-t').value=best(+$(el,'#cs-r').value);draw();});
+    return draw;
+  };
+
+  // 6. Golden sets go stale: the old score holds while the real work moves
+  make.stale=el=>{
+    el.innerHTML=head('Is the launch score still telling the truth?','Grey is the score on your golden set; green is how the agent does on the work people actually bring it. Drag the months, then tick the box.')+
+      `<div class="ex-viz"></div>`+slider('sl-m','Months since launch',0,12,1,6)+
+      `<label class="ex-check"><input type="checkbox" id="sl-f"> From month 3, sample real work each month and fix what it shows</label><p class="ex-say"></p>`;
+    const share=m=>Math.min(.45,.04*m),fixed=(m,f)=>f?.55+.27*clamp((m-3)/3,0,1):.55,live=(m,f)=>(1-share(m))*.89+share(m)*fixed(m,f);
+    const draw=()=>{const m=+$(el,'#sl-m').value,f=$(el,'#sl-f').checked;$(el,'#sl-m-o').textContent=m;
+      const w=width(el),h=210,l=44,pw=w-l-16,X=i=>l+i/12*pw,lo=.6,Y=v=>18+(1-(v-lo)/(.95-lo))*(h-76);
+      let g='';for(const v of [.7,.8,.9])g+=`<line class="ex-grid" x1="${l}" y1="${Y(v)}" x2="${w-12}" y2="${Y(v)}"/>`+T(l-10,Y(v)+4,pct(v),'ex-tn','end');
+      const line=(fn,cls,to=12)=>`<polyline class="${cls}" points="${Array.from({length:to+1},(_,i)=>`${X(i)},${Y(fn(i))}`).join(' ')}"/>`;
+      const lv=live(m,f),gap=Math.round((.89-lv)*100),right=m>8;
+      g+=(m>0?line(()=>.89,'ex-anchor',m):'')+(f&&m>0?line(i=>live(i,false),'ex-ghost',m):'')+(m>0?line(i=>live(i,f),'ex-curve',m):'');
+      g+=`<line class="ex-gap" x1="${X(m)}" y1="${Y(.89)}" x2="${X(m)}" y2="${Y(lv)}"/><circle class="ex-dot" cx="${X(m)}" cy="${Y(.89)}" r="5"/><circle class="ex-you" cx="${X(m)}" cy="${Y(lv)}" r="6"/>`;
+      g+=(m?T(right?X(m)-10:X(m)+10,Y(.89)-8,'golden set 89%','ex-tn',right?'end':'start'):'')+T(right?X(m)-10:X(m)+10,Y(lv)+(m?18:-14),`real work ${pct(lv)}`,'ex-tl ex-acc',right?'end':'start');
+      if(gap>0)g+=T(right?X(m)+8:X(m)-8,(Y(.89)+Y(lv))/2+4,`−${gap}`,'ex-tn ex-badtxt',right?'start':'end');
+      const s=share(m),by=h-34,bw=w-l-16;
+      g+=`<rect class="ex-col" x="${l}" y="${by}" width="${bw*(1-s)}" height="12" rx="3"/><rect class="ex-new" x="${l+bw*(1-s)}" y="${by}" width="${Math.max(0,bw*s)}" height="12" rx="3"/>`+
+        T(l,h-6,`What people ask in month ${m}`,'ex-tn')+T(w-12,h-6,s?`${pct(s)} is new`:'all familiar','ex-tn','end');
+      $(el,'.ex-viz').innerHTML=svg(w,h,g,`Month ${m}: golden set 89%, real work ${pct(lv)}`);
+      say(el,m===0?'On launch day, yes: both say <b>89%</b>.':`The golden set says <b>89%</b>. On real work it's <b>${pct(lv)}</b>${gap>0?`, a gap of ${gap} points`:''}.`,
+        m===0?'Move the months along.':`By month ${m}, ${pct(s)} of what people ask is work the golden set never had, in amber. `+
+        (f&&m>3?'Sampling real work shows you that work, so you can fix the agent for it and the gap narrows. The dashed red line is where you would have been.':f?'Monthly sampling starts in month 3. Keep going to see it pay off.':'The golden set isn\'t lying about the old work. It just isn\'t all of the work any more.'));};
+    el.addEventListener('input',draw);return draw;
+  };
+
+  // 7. Check the grader: experts' criteria drift, so the judge needs re-checking
+  make.judge=el=>{
+    el.innerHTML=head('Does the model judge still agree with your experts?','Each square is an answer both the judge and your experts graded. Drag the weeks, then tick the box to re-check the judge every four weeks.')+
+      `<div class="ex-viz"></div>`+slider('jg-w','Weeks since launch',0,16,1,8)+
+      `<label class="ex-check"><input type="checkbox" id="jg-r"> Re-check the judge against the experts every 4 weeks</label><p class="ex-say"></p>`;
+    const drift=.02,start=.9,floor=.55,agree=(w,re)=>Math.max(floor,start-drift*(re?w%4:w));
+    const draw=()=>{const wk=+$(el,'#jg-w').value,re=$(el,'#jg-r').checked;$(el,'#jg-w-o').textContent=wk;
+      const a=agree(wk,re),w=width(el),cols=25,cell=Math.min(18,(w-16-(cols-1)*3)/cols),gw=cols*cell+(cols-1)*3,ox=(w-gw)/2;
+      // 50 recent answers: does the judge's grade match the experts'?
+      const r=rng(21),order=shuffle([...Array(50).keys()],r),bad=new Set(order.slice(0,Math.round((1-a)*50)));
+      let g=T(ox,14,`Last 50 answers, week ${wk}`,'ex-tl');
+      for(let i=0;i<50;i++)g+=`<rect class="${bad.has(i)?'k-miss':'k-hit'}" x="${ox+(i%cols)*(cell+3)}" y="${24+Math.floor(i/cols)*(cell+3)}" width="${cell}" height="${cell}" rx="${cell/4}"/>`;
+      const top=24+2*(cell+3)+24,ch=96,l=40,pw=w-l-16,X=i=>l+i/16*pw,Y=v=>top+(1-(v-.5)/.45)*ch;
+      for(const v of [.6,.8])g+=`<line class="ex-grid" x1="${l}" y1="${Y(v)}" x2="${w-12}" y2="${Y(v)}"/>`+T(l-8,Y(v)+4,pct(v),'ex-tn','end');
+      const pts=[];for(let i=0;i<=wk;i++){if(re&&i>0&&i%4===0)pts.push(`${X(i)},${Y(agree(i-1,re)-drift)}`);pts.push(`${X(i)},${Y(agree(i,re))}`);}
+      if(re&&wk>0)g+=`<polyline class="ex-ghost" points="${Array.from({length:wk+1},(_,i)=>`${X(i)},${Y(agree(i,false))}`).join(' ')}"/>`;
+      if(re)for(const i of [4,8,12,16])if(i<=wk)g+=`<line class="ex-recheck" x1="${X(i)}" y1="${top}" x2="${X(i)}" y2="${top+ch}"/>`;
+      if(re&&wk>=4)g+=T(X(4),top-4,'re-check','ex-tn ex-acc','middle');
+      if(wk>0)g+=`<polyline class="ex-curve" points="${pts.join(' ')}"/>`;
+      const right=wk>11;
+      g+=`<circle class="ex-you" cx="${X(wk)}" cy="${Y(a)}" r="6"/>`+T(right?X(wk)-10:X(wk)+10,Y(a)+(a>.8?16:-8),`agrees ${pct(a)}`,'ex-tl ex-acc',right?'end':'start')+
+        T(l,top+ch+18,'week 0','ex-tn')+T(w-12,top+ch+18,'week 16','ex-tn','end');
+      $(el,'.ex-viz').innerHTML=svg(w,top+ch+24,g,`Week ${wk}: the judge agrees with the experts on ${pct(a)} of answers`)+legend([['k-hit','Judge agrees with experts'],['k-miss','Judge disagrees']]);
+      say(el,`Week ${wk}: the judge agrees with your experts on <b>${pct(a)}</b> of answers.`,
+        wk===0?'On day one the judge was lined up with the experts. Move the weeks along.':
+        re&&wk<4?'From week 4, every four weeks the experts grade a fresh sample and you update the judge\'s rubric. Move to week 4 or later to see the first re-check.':re?'Every four weeks the experts grade a fresh sample and you update the judge\'s rubric to match what they now mean by a good answer, so agreement jumps back up. The dashed red line is the judge nobody re-checked.':
+        `In this made-up model the judge hasn't changed, but the experts have. As they read more answers, their idea of a good one shifts. Nothing on the judge's own dashboard would tell you.`);};
+    el.addEventListener('input',draw);return draw;
+  };
+
+  const boxes=[];
+  for(const el of document.querySelectorAll('.ex[data-ex]')){const f=make[el.dataset.ex];if(!f)continue;
+    try{const draw=f(el);draw();boxes.push([el,draw]);}catch(e){el.textContent='';}}
+  // redraw at the new width when the box changes size (phone rotation, window resize)
+  if('ResizeObserver' in window){const seen=new WeakMap();
+    const ro=new ResizeObserver(es=>{for(const e of es){const w=Math.round(e.contentRect.width),b=boxes.find(x=>x[0]===e.target);
+      if(b&&seen.get(e.target)!==w){seen.set(e.target,w);try{b[1]();}catch(_){}}}});
+    boxes.forEach(([el])=>ro.observe(el));}
+})();

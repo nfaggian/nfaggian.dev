@@ -411,3 +411,26 @@
   sources:
     - title: "Concept drift, Wikipedia"
       url: https://en.wikipedia.org/wiki/Concept_drift
+
+- id: appropriate-reliance
+  term: Appropriate reliance
+  aka: [calibrated trust]
+  definition: Relying on an automated system where it works, and checking or overriding it where it doesn't. It follows from calibrated trust, meaning trust that matches what the system can actually do. Too little trust wastes a system that would help; too much leads people to lean on it where it fails.
+  sources:
+    - title: "Trust in automation: designing for appropriate reliance (Lee and See, 2004)"
+      url: https://doi.org/10.1518/hfes.46.1.50_30392
+
+- id: misuse-and-disuse
+  term: Misuse and disuse of automation
+  aka: [over-reliance, under-reliance]
+  definition: Two ways people get automation wrong. Misuse is relying on a system where it shouldn't be relied on, for example missing its errors because you've stopped checking. Disuse is ignoring or switching off a system that would have helped, often after it has been wrong in ways people remember.
+  sources:
+    - title: "Humans and automation: use, misuse, disuse, abuse (Parasuraman and Riley, 1997)"
+      url: https://doi.org/10.1518/001872097778543886
+
+- id: criteria-drift
+  term: Criteria drift
+  definition: The way people's standards for a good output change as they grade outputs. Reading real outputs shows them what they care about, so the criteria they wrote down at the start stop matching how they actually grade. A model judge lined up with experts once can fall out of step with them unless it is re-checked.
+  sources:
+    - title: "Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences (Shankar et al., 2024)"
+      url: https://arxiv.org/abs/2404.12272

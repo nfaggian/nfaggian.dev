@@ -2,6 +2,8 @@
 title: "What is a mistake worth? Weighing agent errors by what they cost"
 description: "Accuracy counts every error the same. Forecasters learned to ask what each error costs the person using the forecast. The same forecast, or the same agent, can be worth a lot to one user and leave another worse off."
 tags: [evaluation, agents, verification]
+series: evaluation
+part: 5
 glossary: [cost-loss-model, relative-value, base-rate, hit-rate, peirce-skill-score, probability-calibration, accuracy, contingency-table, forecast-verification, hill-climbing]
 reading: [jwgfvr-faq, richardson-2000]
 math: true

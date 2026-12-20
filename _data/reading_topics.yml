@@ -7,5 +7,7 @@
   name: Noise, selection and reusing test sets
 - id: shift
   name: Drift and real use
+- id: trust
+  name: Trust and adoption
 - id: weather
   name: Lessons from weather forecasting

@@ -2,6 +2,8 @@
 title: "One number to trust, the rest to debug: evaluating agent pipelines"
 description: "How to evaluate a multi-step agent system: pick one end-to-end number, explain it stage by stage, keep a held-out set honest, and count what flows between the stages."
 tags: [evaluation, agents]
+series: evaluation
+part: 1
 glossary: [forecast-verification, overfitting, human-in-the-loop, rag, entity-resolution, end-to-end-recall, goodharts-law, held-out-set, data-leakage, ablation-study, precision, hit-rate, funnel-analysis]
 ---
 

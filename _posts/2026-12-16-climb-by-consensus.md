@@ -2,6 +2,8 @@
 title: "Climb by consensus: hill climbing on evals without fooling yourself"
 description: "Most agents improve by hill climbing on an eval set. Weather forecasters learned long ago how to tell a real improvement from noise. Their answer is a consensus, not a single run."
 tags: [evaluation, agents, verification]
+series: evaluation
+part: 4
 glossary: [hill-climbing, overfitting, goodharts-law, held-out-set, adaptive-overfitting, winners-curse, ensemble-forecasting, ensemble-spread, paired-difference-test, multiple-comparisons, verification-scorecard, llm-as-a-judge, llm-jury, forecast-verification]
 reading: [bjarnason-2026, cawley-talbot-2010, dwork-2015, blum-hardt-2015, roelofs-2019, karwowski-2023, leutbecher-palmer-2007, hagedorn-2005, buizza-2018, geer-2015, miller-2024-error-bars, verga-2024-juries]
 ---

@@ -236,3 +236,30 @@
   venue: NeurIPS
   url: https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems
   note: The hidden costs of running machine learning in production, including feedback loops and monitoring.
+
+- id: lee-see-2004
+  topic: trust
+  authors: Lee and See
+  year: 2004
+  title: "Trust in Automation: Designing for Appropriate Reliance"
+  venue: Human Factors
+  url: https://doi.org/10.1518/hfes.46.1.50_30392
+  note: Argues that the goal is trust that matches what a system can do, and how designers can help people get there.
+
+- id: parasuraman-riley-1997
+  topic: trust
+  authors: Parasuraman and Riley
+  year: 1997
+  title: "Humans and Automation: Use, Misuse, Disuse, Abuse"
+  venue: Human Factors
+  url: https://doi.org/10.1518/001872097778543886
+  note: The classic account of how people over-rely on automation, or abandon it, and why.
+
+- id: shankar-2024
+  topic: judges
+  authors: Shankar et al.
+  year: 2024
+  title: "Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences"
+  venue: UIST
+  url: https://arxiv.org/abs/2404.12272
+  note: People building model graders found their own criteria changed as they graded, so a judge needs checking against people again and again.

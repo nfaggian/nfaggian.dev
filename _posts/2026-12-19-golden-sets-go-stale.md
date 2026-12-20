@@ -2,6 +2,8 @@
 title: "Golden sets go stale: what changes when real users arrive"
 description: "An eval set is a snapshot of the work as you imagined it before launch. Once real users arrive, the work moves, and the set quietly stops measuring what matters. How to notice, and how to keep the eval honest."
 tags: [evaluation, agents, production]
+series: evaluation
+part: 6
 glossary: [golden-set, held-out-set, dataset-shift, concept-drift, adaptive-overfitting, benchmark-contamination]
 reading: [recht-2019, koh-2021-wilds, kiela-2021-dynabench, white-2024-livebench, rabanser-2019, sculley-2015, dwork-2015, contamination-survey]
 ---

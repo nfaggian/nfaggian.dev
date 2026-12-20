@@ -20,12 +20,44 @@ title: Blog
     </div>
   </section>
 
-  <section class="block" id="posts">
-    <div class="label"><small>Archive</small><h2>All posts</h2><p class="count">{{ site.posts.size }} {% if site.posts.size == 1 %}post{% else %}posts{% endif %} · <a href="/blog/glossary/">Glossary</a> · <a href="/blog/reading/">Reading list</a> · <a href="/blog/feed.xml">Feed</a></p></div>
+  {%- assign more_links = '<a href="/blog/glossary/">Glossary</a> · <a href="/blog/reading/">Reading list</a> · <a href="/blog/feed.xml">Feed</a>' %}
+  {%- for s in site.data.blog_series %}
+  {%- assign sposts = site.posts | where: "series", s.id | sort: "part" %}
+  {%- if sposts.size > 0 %}
+  <section class="block series" id="{{ s.id }}">
+    <div class="label"><small>Series</small><h2>{{ s.name | escape }}</h2><p class="count">{{ sposts.size }} {% if sposts.size == 1 %}post{% else %}posts, best read in order{% endif %}{% if forloop.first %} · {{ more_links }}{% endif %}</p></div>
     <div>
-      {%- if site.posts.size > 0 %}
+      <p class="intro series-intro">{{ s.intro | escape }}</p>
+      <ol class="plist-blog plist-series">
+        {%- assign newest = sposts | sort: "date" | last %}
+        {%- for post in sposts %}
+        {%- assign summary = post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 220 %}
+        {%- assign words = post.content | strip_html | number_of_words %}
+        <li>
+          <a href="{{ post.url | relative_url }}">
+            <div class="part"><b>Part {{ post.part }}</b><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time>{% if post.url == newest.url %}<span class="new">Latest</span>{% endif %}</div>
+            <div>
+              <h3>{{ post.title | escape }}</h3>
+              <p>{{ summary | escape }}</p>
+              <span class="meta">{{ words | divided_by: 220 | plus: 1 }} min read{% if post.interactive %} · interactive{% endif %}</span>
+            </div>
+          </a>
+        </li>
+        {%- endfor %}
+      </ol>
+    </div>
+  </section>
+  {%- endif %}
+  {%- endfor %}
+
+  {%- assign loose = site.posts | where_exp: "p", "p.series == nil" %}
+  {%- if loose.size > 0 or site.posts.size == 0 %}
+  <section class="block" id="posts">
+    <div class="label"><small>Archive</small><h2>{% if site.data.blog_series.size > 0 %}More posts{% else %}All posts{% endif %}</h2><p class="count">{{ loose.size }} {% if loose.size == 1 %}post{% else %}posts{% endif %}</p></div>
+    <div>
+      {%- if loose.size > 0 %}
       <ol class="plist-blog">
-        {%- for post in site.posts %}
+        {%- for post in loose %}
         {%- assign summary = post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 220 %}
         {%- assign words = post.content | strip_html | number_of_words %}
         <li>
@@ -45,4 +77,5 @@ title: Blog
       {%- endif %}
     </div>
   </section>
+  {%- endif %}
 </div>
