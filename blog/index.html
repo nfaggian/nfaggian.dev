@@ -29,7 +29,7 @@ title: Blog
     <div>
       <p class="intro series-intro">{{ s.intro | escape }}</p>
       <ol class="plist-blog plist-series">
-        {%- assign newest = sposts | sort: "date" | last %}
+        {%- assign newest = site.posts.first %}
         {%- for post in sposts %}
         {%- assign summary = post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 220 %}
         {%- assign words = post.content | strip_html | number_of_words %}
