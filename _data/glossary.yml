@@ -434,3 +434,30 @@
   sources:
     - title: "Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences (Shankar et al., 2024)"
       url: https://arxiv.org/abs/2404.12272
+
+- id: shadow-deployment
+  term: Shadow mode
+  aka: [shadow deployment, shadow testing]
+  definition: Running a new system on real, live inputs alongside the current one, logging its outputs without acting on them, so you can compare the two before anyone relies on the new one.
+  sources:
+    - title: "Shadow tests, Amazon SageMaker documentation"
+      url: https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html
+
+- id: image-segmentation
+  term: Image segmentation
+  aka: [segmentation, delineation]
+  definition: Marking which parts of an image belong to a given object or structure, such as outlining an organ on each slice of a scan. Done by hand it's slow and varies between people; done automatically it needs checking against them.
+  sources:
+    - title: "Image segmentation, Wikipedia"
+      url: https://en.wikipedia.org/wiki/Image_segmentation
+
+- id: dice-coefficient
+  term: Dice coefficient
+  aka: [Dice score, Sørensen–Dice coefficient]
+  definition: "An overlap score for two outlines or sets: twice the overlap divided by the total size of both. It runs from 0 (no overlap) to 1 (identical), and is the usual way to compare two segmentations of the same scan."
+  sources:
+    - title: "Sørensen–Dice coefficient, Wikipedia"
+      url: https://en.wikipedia.org/wiki/S%C3%B8rensen%E2%80%93Dice_coefficient
+    - title: "Dice (1945), Measures of the amount of ecologic association between species"
+      url: https://doi.org/10.2307/1932409
+

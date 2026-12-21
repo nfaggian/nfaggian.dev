@@ -1,4 +1,7 @@
 # Groups of posts shown together on /blog/. A post joins one with `series:` and `part:` in its front matter.
+- id: production
+  name: Agents in production
+  intro: "What changes once an agent meets the real work, and how to get it there without anyone getting hurt along the way."
 - id: evaluation
   name: Evaluating agents
   intro: "How to tell whether an agent is any good, and how to show the people relying on it: what to measure, how to score it, which kind of test answers which question, how to improve without fooling yourself, what a mistake costs, what changes once real users arrive, and how all of it adds up to trust."

@@ -221,6 +221,71 @@
     el.addEventListener('input',draw);return draw;
   };
 
+  // 8. Shadow mode at a glance: a static picture of the two lanes
+  make.shadowflow=el=>{
+    el.innerHTML=`<p class="ex-k">At a glance</p><h4 class="ex-q">Shadow mode</h4><div class="ex-viz"></div><p class="ex-say"></p>`;
+    return ()=>{const w=width(el),m=6,gap=14,cw=(w-2*m-gap)/2,L=m,R=m+cw+gap,bh=46;
+      const box=(x,y,bw,a,b,cls='ex-box')=>`<rect class="${cls}" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="9"/>`+
+        T(x+bw/2,y+(b?19:28),a,'ex-tl','middle')+(b?T(x+bw/2,y+36,b,'ex-tn','middle'):'');
+      const arr=(x1,y1,x2,y2,cls='ex-arr')=>`<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2-6}"/><polygon class="${cls}-h" points="${x2-5},${y2-7} ${x2+5},${y2-7} ${x2},${y2}"/>`;
+      const y1=6,y2=y1+bh+44,y3=y2+bh+26,y4=y3+bh+26,cx=w/2,lc=L+cw/2,rc=R+cw/2;
+      let g=box(L,y1,w-2*m,'A real case comes in','the same one goes to both');
+      g+=T(lc,y2-10,'TODAY','ex-tn ex-cap','middle')+T(rc,y2-10,'IN THE SHADOWS','ex-tn ex-cap ex-acc','middle');
+      g+=arr(lc,y1+bh,lc,y2-18)+arr(rc,y1+bh,rc,y2-18,'ex-arr-sh');
+      g+=box(L,y2,cw,'A person does it','as they do now')+box(R,y2,cw,'The agent does it','at the same time','ex-box ex-box-sh');
+      g+=arr(lc,y2+bh,lc,y3)+arr(rc,y2+bh,rc,y3,'ex-arr-sh');
+      g+=box(L,y3,cw,'Their answer','is used','ex-box ex-box-used')+box(R,y3,cw,'Its answer','is logged, not used','ex-box ex-box-sh');
+      g+=arr(lc,y3+bh,cx-20,y4)+arr(rc,y3+bh,cx+20,y4,'ex-arr-sh');
+      g+=box(L,y4,w-2*m,'Compare them','where they disagree, ask why');
+      $(el,'.ex-viz').innerHTML=svg(w,y4+bh+4,g,'Shadow mode: a real case goes to the person and the agent; the person\'s answer is used, the agent\'s is only logged, and the two are compared');
+      $(el,'.ex-say').innerHTML='Nobody acts on the agent\'s answer, so when it\'s wrong nothing happens, except that you learn something.';};
+  };
+
+  // 9. One more reader: does the new outline disagree with the experts more than they disagree with each other?
+  make.shadow=el=>{
+    el.innerHTML=head('Is the agent just one more reader?','Two experts outlined the same structure, a caudate-like shape, and their lines differ at the edges. Drag where the agent draws its edge, or make it miss the tail.')+
+      `<div class="ex-viz"></div>`+slider('sh-k','Where the agent draws its edge',-10,10,1,8)+
+      `<label class="ex-check"><input type="checkbox" id="sh-t"> The agent stops short of the tail</label>`+
+      `<div class="ex-bigs ex-bigs-sm" id="sh-b"></div>`+
+      legend([['k-gr','Expert outlines'],['k-band','Where the experts differ'],['k-hit','The agent\'s outline']])+`<p class="ex-say"></p>`;
+    const N=90;
+    const draw=()=>{const k=+$(el,'#sh-k').value,tail=$(el,'#sh-t').checked;
+      $(el,'#sh-k-o').textContent=k===0?'in the middle':k<0?`${-k} tighter`:`${k} looser`;
+      const w=width(el),fh=Math.round(Math.min(230,w*.62)),R=Math.min(w*.36,fh*.62),cx=w/2,cy=fh*.78;
+      // a comma: thick head on the left, curving over the top into a thin tail
+      const C=s=>{const a=Math.PI*(1.05+1.05*s);return [cx+R*Math.cos(a),cy+R*.78*Math.sin(a)];};
+      const base=s=>{let v=R*(.05+.5*Math.pow(1-s,2.6));if(s<.2)v*=Math.sqrt(1-Math.pow((.2-s)/.2,2));if(s>.94)v*=Math.sqrt(Math.max(0,1-Math.pow((s-.94)/.06,2)));return v;};
+      const wA=s=>base(s)*(1.04+.16*Math.sin(5*Math.PI*s+.3)),wB=s=>base(s)*(.97-.14*Math.sin(4*Math.PI*s+1.1));
+      const wG=s=>Math.max(0,base(s)+k*R*.006*Math.min(1,base(s)/(R*.08))+R*.006*Math.sin(7*Math.PI*s+2));
+      const outline=(f,end=1)=>{const L=[],Rt=[];for(let i=0;i<=N;i++){const s=i/N*end,[x,y]=C(s),e=1e-3,[x2,y2]=C(Math.min(1,s+e)),[x1,y1]=C(Math.max(0,s-e));
+        let tx=x2-x1,ty=y2-y1;const n=Math.hypot(tx,ty)||1;tx/=n;ty/=n;const nx=-ty,ny=tx,v=f(s);L.push([x+nx*v,y+ny*v]);Rt.push([x-nx*v,y-ny*v]);}
+        if(end<1){/* round off the cut end */}
+        return L.concat(Rt.reverse());};
+      const pA=outline(wA),pB=outline(wB),pG=outline(wG,tail?.62:1),pMax=outline(s=>Math.max(wA(s),wB(s))),pMin=outline(s=>Math.min(wA(s),wB(s)));
+      const d=pts=>'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z';
+      // overlap on a grid, to score each pair of outlines
+      const inside=(pts,x,y)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;};
+      let a=0,b=0,gg=0,ab=0,ag=0,bg=0;const st=Math.max(1.5,w/220);
+      for(let x=cx-R*1.4;x<=cx+R*1.4;x+=st)for(let y=cy-R*1.1;y<=cy+R*.4;y+=st){const ia=inside(pA,x,y),ib=inside(pB,x,y),ig=inside(pG,x,y);
+        a+=ia;b+=ib;gg+=ig;ab+=ia&&ib;ag+=ia&&ig;bg+=ib&&ig;}
+      const dis=(o,s1,s2)=>Math.round(100*(1-2*o/(s1+s2))),dAB=dis(ab,a,b),dGA=dis(ag,a,gg),dGB=dis(bg,b,gg),dG=Math.round((dGA+dGB)/2);
+      const ok=dGA<=dAB+1&&dGB<=dAB+1,vol=v=>fix(4*v/((a+b)/2),2);
+      let g=`<path class="ex-gapband" fill-rule="evenodd" d="${d(pMax)} ${d(pMin)}"/>`+
+        `<path class="ex-rater" d="${d(pA)}"/><path class="ex-rater ex-rater-b" d="${d(pB)}"/>`+
+        `<path class="ex-agent${ok?'':' ex-agent-bad'}" d="${d(pG)}"/>`+T(8,16,'Same scan, three outlines','ex-tl')+T(8,32,'shapes made up','ex-tn');
+      // how much each pair disagrees, out of 100
+      const by=fh+8,bw=w-140,mx=Math.max(dAB,dGA,dGB,12),rows=[['Expert A vs B',dAB,'ex-bar-x'],['Agent vs A',dGA,dGA<=dAB+1?'ex-bar-a':'ex-bar-bad'],['Agent vs B',dGB,dGB<=dAB+1?'ex-bar-a':'ex-bar-bad']];
+      g+=T(8,by+6,'How much each pair disagrees, out of 100','ex-tn');
+      rows.forEach(([lab,v,cls],i)=>{const y=by+16+i*24;g+=T(8,y+12,lab,'ex-tn')+`<rect class="${cls}" x="100" y="${y+1}" width="${Math.max(2,bw*v/mx)}" height="14" rx="4"/>`+T(104+Math.max(2,bw*v/mx),y+12,String(v),'ex-tv');});
+      g+=`<line class="ex-bar-mark" x1="${100+bw*dAB/mx}" y1="${by+36}" x2="${100+bw*dAB/mx}" y2="${by+16+3*24}"/>`;
+      $(el,'.ex-viz').innerHTML=svg(w,by+16+3*24+4,g,`Experts disagree by ${dAB}; the agent by ${dGA} and ${dGB}`);
+      $(el,'#sh-b').innerHTML=big('Expert A',vol(a)+' mL')+big('Expert B',vol(b)+' mL')+big('Agent',vol(gg)+' mL',ok?'ex-acc':'ex-bad');
+      say(el,ok?`Yes. The agent disagrees with each expert no more than they disagree with each other.`:`Not yet. The agent disagrees with at least one expert more than the experts disagree with each other.`,
+        (tail?'Missing the tail is a real mistake, not a fuzzy edge: both experts drew it, so no amount of edge-tweaking hides it. ':ok?'Its line sits within the experts\' own spread, so treating either expert as the answer key would blame it for disagreements the experts have with each other. ':'Its line falls outside the band where the experts differ, so it isn\'t just a matter of taste at the edges. ')+
+        'The grey band is the room the experts leave between them. The thin line on the bars marks how much they disagree, which is the bar the agent has to meet. Volumes are scaled so the experts average about 4 mL, roughly the size of one caudate.');};
+    el.addEventListener('input',draw);return draw;
+  };
+
   const boxes=[];
   for(const el of document.querySelectorAll('.ex[data-ex]')){const f=make[el.dataset.ex];if(!f)continue;
     try{const draw=f(el);draw();boxes.push([el,draw]);}catch(e){el.textContent='';}}

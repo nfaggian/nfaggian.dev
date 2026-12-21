@@ -291,3 +291,18 @@ section.block.series{padding-bottom:40px}
 .plist-series .new{align-self:start;margin-top:6px;padding:1px 8px;border:1px solid var(--accent);border-radius:999px;font:500 .68rem/1.6 var(--mono);letter-spacing:.06em;color:var(--accent)}
 .plist-series li{border-left:2px solid color-mix(in srgb,var(--accent) 35%,transparent);padding-left:18px}
 @media(max-width:640px){.plist-series .part{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.plist-series .new{margin-top:0}}
+/* shadow mode figures */
+.ex-svg .ex-box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.ex-svg .ex-box-sh{stroke:var(--accent);stroke-dasharray:5 4;fill:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.ex-svg .ex-box-used{stroke:var(--text)}
+.ex-svg .ex-arr{stroke:var(--muted);stroke-width:1.5} .ex-svg .ex-arr-h{fill:var(--muted)}
+.ex-svg .ex-arr-sh{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 3} .ex-svg .ex-arr-sh-h{fill:var(--accent)}
+.ex-svg .ex-cap{font:500 10.5px var(--mono);letter-spacing:.08em}
+.ex-svg .ex-gapband{fill:var(--muted);opacity:.28}
+.ex-svg .ex-rater{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 3}
+.ex-svg .ex-rater-b{stroke-dasharray:1.5 3}
+.ex-svg .ex-agent{fill:color-mix(in srgb,var(--accent) 10%,transparent);stroke:var(--accent);stroke-width:2.5}
+.ex-svg .ex-agent-bad{stroke:var(--bad);fill:color-mix(in srgb,var(--bad) 8%,transparent)}
+.ex-svg .ex-bar-x{fill:var(--muted);opacity:.7} .ex-svg .ex-bar-a{fill:var(--accent)} .ex-svg .ex-bar-bad{fill:var(--bad)}
+.ex-svg .ex-bar-mark{stroke:var(--text);stroke-width:1.5;stroke-dasharray:2 2}
+.ex-legend .k-band{--c:color-mix(in srgb,var(--muted) 45%,transparent)}

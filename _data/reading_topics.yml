@@ -9,5 +9,7 @@
   name: Drift and real use
 - id: trust
   name: Trust and adoption
+- id: agreement
+  name: Readers who disagree
 - id: weather
   name: Lessons from weather forecasting

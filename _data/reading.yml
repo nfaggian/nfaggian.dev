@@ -263,3 +263,40 @@
   venue: UIST
   url: https://arxiv.org/abs/2404.12272
   note: People building model graders found their own criteria changed as they graded, so a judge needs checking against people again and again.
+
+- id: paulsen-2008-predict-hd
+  topic: agreement
+  authors: Paulsen et al.
+  year: 2008
+  title: "Detection of Huntington's disease decades before diagnosis: the Predict-HD study"
+  venue: Journal of Neurology, Neurosurgery and Psychiatry
+  url: https://doi.org/10.1136/jnnp.2007.128728
+  note: Brain structures such as the caudate are already smaller in gene carriers many years before diagnosis, which is why measuring them well matters.
+
+- id: dice-1945
+  topic: agreement
+  authors: Dice
+  year: 1945
+  title: "Measures of the amount of ecologic association between species"
+  venue: Ecology
+  url: https://doi.org/10.2307/1932409
+  note: The overlap score that later became the standard way to compare two outlines of the same structure.
+
+- id: warfield-2004-staple
+  topic: agreement
+  authors: Warfield, Zou and Wells
+  year: 2004
+  title: "Simultaneous truth and performance level estimation (STAPLE): an algorithm for the validation of image segmentation"
+  venue: IEEE Transactions on Medical Imaging
+  url: https://doi.org/10.1109/TMI.2004.828354
+  note: Estimates the true outline from several experts who disagree, along with how reliable each one is.
+
+- id: bland-altman-1986
+  topic: agreement
+  authors: Bland and Altman
+  year: 1986
+  title: "Statistical methods for assessing agreement between two methods of clinical measurement"
+  venue: The Lancet
+  url: https://doi.org/10.1016/S0140-6736(86)90837-8
+  note: Why correlation is the wrong way to compare two measurements of the same thing, and what to plot instead.
+
