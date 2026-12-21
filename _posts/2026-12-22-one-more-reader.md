@@ -27,7 +27,7 @@ Then you compare. And the first comparison usually looks bad, because the agent 
 
 The tempting move is to treat the people as the answer key and call every disagreement an agent error. That's where the brain scans come in.
 
-## What brain scans taught me about disagreement
+## What brain scans show about disagreement
 
 The caudate nucleus is a small structure deep in the brain, curled like a comma beside the fluid-filled ventricles. In Huntington's disease it shrinks, and it starts shrinking years before symptoms appear. The [PREDICT-HD study](https://doi.org/10.1136/jnnp.2007.128728) found striatal volumes, including the caudate, were already smaller in gene carriers one to two decades before their estimated diagnosis. So measuring the caudate's volume over time is one way to track the disease.
 
