@@ -1,0 +1,49 @@
+---
+layout: blog-base
+title: Building
+description: "Software Nathan Faggian builds with AI coding agents: what each project does, what he did and what the agent did."
+section: building
+---
+<header class="hero hero-sm" id="top">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="container">
+    <p class="eyebrow">Building · Melbourne</p>
+    <h1>Building</h1>
+    <p class="tagline">Software I build <span>with agents</span>, and how the work is split.</p>
+  </div>
+</header>
+
+<div class="container">
+  <section class="block preface" id="preface">
+    <div class="label"><small>Preface</small><h2>How these get built</h2></div>
+    <div>
+      <p class="intro">These are things I've built with AI coding agents. I decide what to build and the rules it has to follow, the agent writes most of the code, and I read and test what comes back before anything is kept.</p>
+      <p class="intro">Each one says which agent I used, what I did and what the agent did, with a link to the code.</p>
+    </div>
+  </section>
+
+  <section class="block" id="projects">
+    <div class="label"><small>Projects</small><h2>{{ site.data.building.size }} {% if site.data.building.size == 1 %}project{% else %}projects{% endif %}</h2><p class="count">Newest first · <a href="/blog/">Blog</a></p></div>
+    <div>
+      <ol class="blist">
+        {%- for p in site.data.building %}
+        {%- assign started = p.started | append: "-01" %}
+        <li id="{{ p.id }}">
+          <div class="bmeta">
+            <time datetime="{{ p.started }}">{{ started | date: "%b %Y" }}</time>
+            <span>{{ p.agent | escape }}</span>
+          </div>
+          <div>
+            <h3>{{ p.name | escape }}</h3>
+            <p>{{ p.summary | escape }}</p>
+            {%- if p.mine %}<p class="bpart"><b>My part</b>{{ p.mine | escape }}</p>{% endif %}
+            {%- if p.theirs %}<p class="bpart"><b>The agent's part</b>{{ p.theirs | escape }}</p>{% endif %}
+            {%- if p.note %}<p class="bnote">{{ p.note | escape }}</p>{% endif %}
+            <p class="blinks">{% for l in p.links %}<a href="{{ l.url }}">{{ l.label | escape }} <span aria-hidden="true">→</span></a>{% endfor %}{% if p.stack %}<span class="meta">{{ p.stack | escape }}</span>{% endif %}</p>
+          </div>
+        </li>
+        {%- endfor %}
+      </ol>
+    </div>
+  </section>
+</div>

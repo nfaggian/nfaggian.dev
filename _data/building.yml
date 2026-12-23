@@ -1,0 +1,37 @@
+# Projects shown on /building/, newest first. Each one was built with an AI coding agent.
+# started: YYYY-MM (shown as month and year). links: label + url, code first.
+- id: area-qnh
+  name: Area QNH solver
+  started: 2026-12
+  agent: Claude Code
+  stack: Python · ECMWF open data · MapLibre
+  summary: "Every three hours the Bureau of Meteorology issues an Area QNH, the altimeter setting pilots use, for each aviation forecast area. Each value has to stay within 5 hPa of the real pressure at every low point in the area for the whole three hours, and neighbouring areas can't differ by more than 5. This solver takes the ECMWF open forecast, picks values and any splits that meet those rules, writes them as BoM-style messages and shows them on a map."
+  mine: "I set the rules in plain words and added to them as I saw results: split lines are straight with at most three points, so they're easy to read out; circles only when a line can't do it, such as round a cyclone; every area gets a forecast; and every change runs against a growing set of hard past cases before it goes in."
+  theirs: "The agent wrote the solver, the tests, the data pipeline and the map page, and sent each change as a pull request for me to read and merge."
+  note: "A personal project. The zone outlines are traced by hand and only approximate, so it isn't for flight planning."
+  links:
+    - label: Code
+      url: https://github.com/nfaggian/areaqnh.faggian.dev
+- id: faggian-dev
+  name: faggian.dev
+  started: 2026-11
+  agent: Claude
+  stack: Jekyll · GitHub Pages · plain JavaScript
+  summary: "This site. A hand-written home page and a blog, with post series, a glossary and reading list that grow with each post, and interactive charts in some posts."
+  mine: "The ideas come from afternoon walks where I talk things through. I decide what each post argues and which examples it uses, and nothing goes live until I've read it."
+  theirs: "The agent drafts posts with me, builds the templates, glossary and charts, checks each post's facts and sources, and keeps the links and previews working."
+  links:
+    - label: Code
+      url: https://github.com/nfaggian/nfaggian.dev
+    - label: Blog
+      url: /blog/
+- id: kvm-switch
+  name: KVM Switch
+  started: 2026-07
+  agent: Cursor
+  stack: Swift · macOS menu bar
+  summary: "A small macOS menu bar app that flips my monitor between two inputs with one click, using the BetterDisplay command-line tool. The monitor doesn't report which input it's on, so the app remembers the last one it picked."
+  theirs: "Written in Swift by Cursor's agent."
+  links:
+    - label: Code
+      url: https://github.com/nfaggian/kvm-switch
