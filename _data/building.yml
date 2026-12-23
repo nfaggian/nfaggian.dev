@@ -1,37 +1,46 @@
-# Projects shown on /building/, newest first. Each one was built with an AI coding agent.
-# started: YYYY-MM (shown as month and year). links: label + url, code first.
-- id: area-qnh
-  name: Area QNH solver
-  started: 2026-12
-  agent: Claude Code
-  stack: Python · ECMWF open data · MapLibre
-  summary: "Every three hours the Bureau of Meteorology issues an Area QNH, the altimeter setting pilots use, for each aviation forecast area. Each value has to stay within 5 hPa of the real pressure at every low point in the area for the whole three hours, and neighbouring areas can't differ by more than 5. This solver takes the ECMWF open forecast, picks values and any splits that meet those rules, writes them as BoM-style messages and shows them on a map."
-  mine: "I set the rules in plain words and added to them as I saw results: split lines are straight with at most three points, so they're easy to read out; circles only when a line can't do it, such as round a cyclone; every area gets a forecast; and every change runs against a growing set of hard past cases before it goes in."
-  theirs: "The agent wrote the solver, the tests, the data pipeline and the map page, and sent each change as a pull request for me to read and merge."
-  note: "A personal project. The zone outlines are traced by hand and only approximate, so it isn't for flight planning."
-  links:
-    - label: Code
-      url: https://github.com/nfaggian/areaqnh.faggian.dev
-- id: faggian-dev
-  name: faggian.dev
-  started: 2026-11
-  agent: Claude
-  stack: Jekyll · GitHub Pages · plain JavaScript
-  summary: "This site. A hand-written home page and a blog, with post series, a glossary and reading list that grow with each post, and interactive charts in some posts."
-  mine: "The ideas come from afternoon walks where I talk things through. I decide what each post argues and which examples it uses, and nothing goes live until I've read it."
-  theirs: "The agent drafts posts with me, builds the templates, glossary and charts, checks each post's facts and sources, and keeps the links and previews working."
-  links:
-    - label: Code
-      url: https://github.com/nfaggian/nfaggian.dev
-    - label: Blog
-      url: /blog/
-- id: kvm-switch
-  name: KVM Switch
-  started: 2026-07
-  agent: Cursor
-  stack: Swift · macOS menu bar
-  summary: "A small macOS menu bar app that flips my monitor between two inputs with one click, using the BetterDisplay command-line tool. The monitor doesn't report which input it's on, so the app remembers the last one it picked."
-  theirs: "Written in Swift by Cursor's agent."
-  links:
-    - label: Code
-      url: https://github.com/nfaggian/kvm-switch
+# The /building/ page: how Nathan works with coding agents, step by step, with the
+# Area QNH solver as the worked example. `solver` is where each step shows in that project.
+method:
+  - id: spec
+    name: Write the spec first
+    text: "Before any code, I write what the system must do and what done means, in plain words, including what the agent must never do. The spec lives in the repo and changes as decisions do."
+    solver: "The spec turns the Bureau's Area QNH rules into an optimisation problem. One hard limit: the Bureau's observations stay on my machine and are never committed, because of their terms."
+  - id: check
+    name: Give the agent a check it can run
+    text: "Tests, plus a set of hard real cases that every change has to pass, run automatically on every pull request. I ask for the evidence, the command and its output, not a claim that it works."
+    solver: "A hard-case set of real cyclones, east coast lows and troughs runs on every pull request. Speed-ups only went in once they gave identical results."
+  - id: small
+    name: Work in small steps
+    text: "One change at a time, each on its own branch as a pull request with a short note on what changed and why. Small changes are easy to review and easy to undo."
+    solver: "26 pull requests in its first day, each one change."
+  - id: review
+    name: Review adversarially, across models
+    text: "A reviewer that didn't write the code tries to break it, checking it against the spec rather than style. I use agents from different model families against each other, such as Gemini reviewing Claude's work and the other way round, so one model's blind spots get a second look."
+    solver: "An independent review of a speed-up found three edge cases, a tie between equal answers, values outside the expected range and a cache left full after an error, fixed before it merged."
+  - id: decide
+    name: I sign off, and surprises become rules
+    text: "Nothing merges or ships without my yes. When a result looks wrong, I don't just patch it: it becomes a new rule in the spec and a new hard case, so the same mistake can't come back."
+    solver: "One change left a curved split. That became a rule: every split is a straight line of at most three points or a circle, and every area still gets a forecast."
+
+projects:
+  - id: area-qnh
+    name: Area QNH solver
+    started: 2026-12
+    agent: Claude Code
+    stack: Python · ECMWF open data · MapLibre
+    summary: "Works out the Area QNH, the altimeter setting pilots use, for each Australian aviation forecast area, from the ECMWF open forecast. Each value has to stay within 5 hPa of the real pressure at every low point in the area for three hours, and neighbouring areas can't differ by more than 5. It writes BoM-style messages and shows them on a map."
+    note: "A personal project. The zone outlines are traced by hand and only approximate, so it isn't for flight planning."
+    links:
+      - label: Code
+        url: https://github.com/nfaggian/areaqnh.faggian.dev
+      - label: Spec
+        url: https://github.com/nfaggian/areaqnh.faggian.dev/blob/main/docs/spec.md
+
+# Published guidance the method lines up with, shown at the end of the page.
+reading:
+  - label: "Anthropic, Best practices for Claude Code"
+    url: https://code.claude.com/docs/en/best-practices
+  - label: "Addy Osmani, How to write a good spec for AI agents (O'Reilly, Feb 2026)"
+    url: https://oreilly.com/radar/how-to-write-a-good-spec-for-ai-agents
+  - label: "Addy Osmani, My LLM coding workflow going into 2026"
+    url: https://addyosmani.com/blog/ai-coding-workflow/

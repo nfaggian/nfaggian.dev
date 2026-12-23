@@ -1,32 +1,42 @@
 ---
 layout: blog-base
 title: Building
-description: "Software Nathan Faggian builds with AI coding agents: what each project does, what he did and what the agent did."
+description: "How Nathan Faggian builds software with AI coding agents: five steps he repeats, shown on a real project."
 section: building
 ---
+{%- assign b = site.data.building %}
+{%- assign p = b.projects | first %}
 <header class="hero hero-sm" id="top">
   <canvas id="field" aria-hidden="true"></canvas>
   <div class="container">
     <p class="eyebrow">Building · Melbourne</p>
     <h1>Building</h1>
-    <p class="tagline">Software I build <span>with agents</span>, and how the work is split.</p>
+    <p class="tagline">How I build software <span>with agents</span>, step by step.</p>
   </div>
 </header>
 
 <div class="container">
-  <section class="block preface" id="preface">
-    <div class="label"><small>Preface</small><h2>How these get built</h2></div>
+  <section class="block" id="method">
+    <div class="label"><small>Method</small><h2>How I work with agents</h2><p class="count">{{ b.method.size }} steps, in a loop</p></div>
     <div>
-      <p class="intro">These are things I've built with AI coding agents. I decide what to build and the rules it has to follow, the agent writes most of the code, and I read and test what comes back before anything is kept.</p>
-      <p class="intro">Each one says which agent I used, what I did and what the agent did, with a link to the code.</p>
+      <p class="intro">The agents write most of the code. My job is to say what good looks like, make it easy to check, and decide what ships. Each step below shows how it played out on the {{ p.name }}.</p>
+      <ol class="msteps">
+        {%- for m in b.method %}
+        <li id="{{ m.id }}">
+          <b>{{ m.name | escape }}</b>
+          <span>{{ m.text | escape }}</span>
+          {%- if m.solver %}<span class="mex"><a href="#{{ p.id }}">{{ p.name | escape }}</a>{{ m.solver | escape }}</span>{% endif %}
+        </li>
+        {%- endfor %}
+      </ol>
     </div>
   </section>
 
   <section class="block" id="projects">
-    <div class="label"><small>Projects</small><h2>{{ site.data.building.size }} {% if site.data.building.size == 1 %}project{% else %}projects{% endif %}</h2><p class="count">Newest first · <a href="/blog/">Blog</a></p></div>
+    <div class="label"><small>Worked example</small><h2>{% if b.projects.size == 1 %}Project{% else %}Projects{% endif %}</h2><p class="count"><a href="/blog/">Blog</a></p></div>
     <div>
       <ol class="blist">
-        {%- for p in site.data.building %}
+        {%- for p in b.projects %}
         {%- assign started = p.started | append: "-01" %}
         <li id="{{ p.id }}">
           <div class="bmeta">
@@ -36,14 +46,21 @@ section: building
           <div>
             <h3>{{ p.name | escape }}</h3>
             <p>{{ p.summary | escape }}</p>
-            {%- if p.mine %}<p class="bpart"><b>My part</b>{{ p.mine | escape }}</p>{% endif %}
-            {%- if p.theirs %}<p class="bpart"><b>The agent's part</b>{{ p.theirs | escape }}</p>{% endif %}
             {%- if p.note %}<p class="bnote">{{ p.note | escape }}</p>{% endif %}
             <p class="blinks">{% for l in p.links %}<a href="{{ l.url }}">{{ l.label | escape }} <span aria-hidden="true">→</span></a>{% endfor %}{% if p.stack %}<span class="meta">{{ p.stack | escape }}</span>{% endif %}</p>
           </div>
         </li>
         {%- endfor %}
       </ol>
+      {%- if b.reading.size > 0 %}
+      <h3 class="bsmall-h">Further reading</h3>
+      <p class="bsmall-p">The method lines up with published guidance on working with coding agents:</p>
+      <ul class="bsmall">
+        {%- for r in b.reading %}
+        <li><a href="{{ r.url }}">{{ r.label | escape }}</a></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
     </div>
   </section>
 </div>

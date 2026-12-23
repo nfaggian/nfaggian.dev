@@ -15,7 +15,7 @@
 
 - [Website](https://faggian.dev/): personal site
 - [Blog](https://faggian.dev/blog/): posts and notes ([feed](https://faggian.dev/blog/feed.xml))
-- [Building](https://faggian.dev/building/): software built with AI coding agents
+- [Building](https://faggian.dev/building/): how I build software with AI coding agents, with a worked example
 - [LinkedIn](https://www.linkedin.com/in/nfaggian): professional profile and contact
 - [GitHub](https://github.com/nfaggian): open-source code
 - [Google Scholar](https://scholar.google.com/citations?user=zTeNcRsAAAAJ): peer-reviewed publications
