@@ -46,6 +46,12 @@ projects:
 reading:
   - label: "Anthropic, Best practices for Claude Code"
     url: https://code.claude.com/docs/en/best-practices
+  - label: "Google, Antigravity CLI best practices"
+    url: https://antigravity.google/docs/cli/best-practices
+  - label: "Google Cloud, Five best practices for using AI coding assistants (Oct 2025)"
+    url: https://cloud.google.com/blog/topics/developers-practitioners/five-best-practices-for-using-ai-coding-assistants
+  - label: "OpenAI, Codex best practices"
+    url: https://learn.chatgpt.com/guides/best-practices
   - label: "Addy Osmani, How to write a good spec for AI agents (O'Reilly, Feb 2026)"
     url: https://oreilly.com/radar/how-to-write-a-good-spec-for-ai-agents
   - label: "Addy Osmani, My LLM coding workflow going into 2026"
