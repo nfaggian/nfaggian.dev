@@ -314,6 +314,9 @@ section.block.series{padding-bottom:40px}
 .msteps span{color:var(--muted);line-height:1.6}
 .msteps li:target b{color:var(--accent)}
 section.block.project{border-top:1px solid var(--line)}
+.pshot{margin:28px 0 0;max-width:46em}
+.pshot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+.pshot figcaption{margin-top:10px;font:400 .76rem/1.6 var(--mono);color:var(--faint)}
 .psteps-h{font-size:1rem;font-weight:600;margin:32px 0 12px}
 .psteps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:40em}
 .psteps li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:20px;margin:0;padding:16px 0;border-bottom:1px solid var(--line)}

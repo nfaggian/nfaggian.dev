@@ -33,6 +33,9 @@ section: building
     <div class="label"><small>Project</small><h2>{{ p.name | escape }}</h2><p class="count"><time datetime="{{ p.started }}">{{ started | date: "%b %Y" }}</time> · {{ p.agent | escape }}</p></div>
     <div>
       <p class="intro">{{ p.summary | escape }}</p>
+      {%- if p.image %}
+      <figure class="pshot"><a href="{{ p.image.src }}"><img src="{{ p.image.src }}" width="{{ p.image.width }}" height="{{ p.image.height }}" alt="{{ p.image.alt | escape }}" loading="lazy" decoding="async"></a>{% if p.image.caption %}<figcaption>{{ p.image.caption | escape }}</figcaption>{% endif %}</figure>
+      {%- endif %}
       <h3 class="psteps-h">How it followed the steps</h3>
       <ol class="psteps">
         {%- for m in b.method %}

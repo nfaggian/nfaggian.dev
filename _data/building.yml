@@ -24,6 +24,12 @@ projects:
     agent: Claude Code
     stack: Python · ECMWF open data · MapLibre
     summary: "Works out the Area QNH, the altimeter setting pilots use, for each Australian aviation forecast area, from the ECMWF open forecast. Each value has to stay within 5 hPa of the real pressure at every low point in the area for three hours, and neighbouring areas can't differ by more than 5. It writes BoM-style messages and shows them on a map."
+    image:
+      src: /building/img/areaqnh-map.webp
+      width: 1400
+      height: 1079
+      alt: "The Area QNH solver's map page for the 07 to 10 UTC window on 23 December 2026: Australia's aviation forecast areas shaded by their issued QNH, from 999 to 1022 hPa, with the value for each area and its split lines, forecast isobars every 2 hPa, and the layer switches down the left."
+      caption: "The map page for one three-hour window, every area issued. Forecast: ECMWF open data, CC BY 4.0. Map: OpenFreeMap, OpenStreetMap contributors and Natural Earth."
     steps:
       - step: spec
         text: "The spec turns the Bureau's Area QNH rules into an optimisation problem. One hard limit: the Bureau's observations stay on my machine and are never committed, because of their terms."
