@@ -23,7 +23,7 @@ projects:
     started: 2026-12
     agent: Claude Code
     stack: Python · ECMWF open data · MapLibre
-    summary: "Works out the Area QNH, the altimeter setting pilots use, for each Australian aviation forecast area, from the ECMWF open forecast. Each value has to stay within 5 hPa of the real pressure at every low point in the area for three hours, and neighbouring areas can't differ by more than 5. It writes BoM-style messages and shows them on a map."
+    summary: "Every three hours Australia's Bureau of Meteorology (BoM), the national weather service, issues an Area QNH for each aviation forecast area: the air pressure setting pilots dial into their altimeter so it reads height above sea level. Each value has to stay within 5 hPa (hectopascals, the unit of air pressure) of the real pressure at every low point in the area for the whole three hours, and neighbouring areas can't differ by more than 5. This solver works those values out from the open forecast of the European Centre for Medium-Range Weather Forecasts (ECMWF), an intergovernmental centre that runs one of the world's main global weather models. It writes them in the BoM's message format and shows them on a map."
     image:
       src: /building/img/areaqnh-map.webp
       width: 1600
@@ -32,7 +32,7 @@ projects:
       caption: "One three-hour window, every area issued, with the message it writes. Forecast: ECMWF open data, CC BY 4.0. Coastline and borders: Natural Earth."
     steps:
       - step: spec
-        text: "The spec turns the Bureau's Area QNH rules into an optimisation problem. One hard limit: the Bureau's observations stay on my machine and are never committed, because of their terms."
+        text: "The spec turns the BoM's Area QNH rules into an optimisation problem. One hard limit: the BoM's station observations stay on my machine and are never committed, because the BoM's terms of use allow personal, non-commercial use only."
       - step: check
         text: "A hard-case set of real cyclones, east coast lows and troughs runs on every pull request. Speed-ups only went in once they gave identical results."
       - step: small
