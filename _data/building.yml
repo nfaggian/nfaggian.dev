@@ -1,26 +1,21 @@
 # The /building/ page: how Nathan works with coding agents, step by step, with the
-# Area QNH solver as the worked example. `solver` is where each step shows in that project.
+# projects that follow it. Each project maps every method step (by id) in its own section.
 method:
   - id: spec
     name: Write the spec first
     text: "Before any code, I write what the system must do and what done means, in plain words, including what the agent must never do. The spec lives in the repo and changes as decisions do."
-    solver: "The spec turns the Bureau's Area QNH rules into an optimisation problem. One hard limit: the Bureau's observations stay on my machine and are never committed, because of their terms."
   - id: check
     name: Give the agent a check it can run
     text: "Tests, plus a set of hard real cases that every change has to pass, run automatically on every pull request. I ask for the evidence, the command and its output, not a claim that it works."
-    solver: "A hard-case set of real cyclones, east coast lows and troughs runs on every pull request. Speed-ups only went in once they gave identical results."
   - id: small
     name: Work in small steps
     text: "One change at a time, each on its own branch as a pull request with a short note on what changed and why. Small changes are easy to review and easy to undo."
-    solver: "26 pull requests in its first day, each one change."
   - id: review
     name: Review adversarially, across models
     text: "A reviewer that didn't write the code tries to break it, checking it against the spec rather than style. I use agents from different model families against each other, such as Gemini reviewing Claude's work and the other way round, so one model's blind spots get a second look."
-    solver: "An independent review of a speed-up found three edge cases, a tie between equal answers, values outside the expected range and a cache left full after an error, fixed before it merged."
   - id: decide
     name: I sign off, and surprises become rules
     text: "Nothing merges or ships without my yes. When a result looks wrong, I don't just patch it: it becomes a new rule in the spec and a new hard case, so the same mistake can't come back."
-    solver: "One change left a curved split. That became a rule: every split is a straight line of at most three points or a circle, and every area still gets a forecast."
 
 projects:
   - id: area-qnh
@@ -29,6 +24,17 @@ projects:
     agent: Claude Code
     stack: Python · ECMWF open data · MapLibre
     summary: "Works out the Area QNH, the altimeter setting pilots use, for each Australian aviation forecast area, from the ECMWF open forecast. Each value has to stay within 5 hPa of the real pressure at every low point in the area for three hours, and neighbouring areas can't differ by more than 5. It writes BoM-style messages and shows them on a map."
+    steps:
+      - step: spec
+        text: "The spec turns the Bureau's Area QNH rules into an optimisation problem. One hard limit: the Bureau's observations stay on my machine and are never committed, because of their terms."
+      - step: check
+        text: "A hard-case set of real cyclones, east coast lows and troughs runs on every pull request. Speed-ups only went in once they gave identical results."
+      - step: small
+        text: "26 pull requests in its first day, each one change."
+      - step: review
+        text: "An independent review of a speed-up found three edge cases, a tie between equal answers, values outside the expected range and a cache left full after an error, fixed before it merged."
+      - step: decide
+        text: "One change left a curved split. That became a rule: every split is a straight line of at most three points or a circle, and every area still gets a forecast."
     note: "A personal project. The zone outlines are traced by hand and only approximate, so it isn't for flight planning."
     links:
       - label: Code

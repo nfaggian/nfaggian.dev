@@ -1,11 +1,10 @@
 ---
 layout: blog-base
 title: Building
-description: "How Nathan Faggian builds software with AI coding agents: five steps he repeats, shown on a real project."
+description: "How Nathan Faggian builds software with AI coding agents: five steps he repeats, and how each project followed them."
 section: building
 ---
 {%- assign b = site.data.building %}
-{%- assign p = b.projects | first %}
 <header class="hero hero-sm" id="top">
   <canvas id="field" aria-hidden="true"></canvas>
   <div class="container">
@@ -19,48 +18,47 @@ section: building
   <section class="block" id="method">
     <div class="label"><small>Method</small><h2>How I work with agents</h2><p class="count">{{ b.method.size }} steps, in a loop</p></div>
     <div>
-      <p class="intro">The agents write most of the code. My job is to say what good looks like, make it easy to check, and decide what ships. Each step below shows how it played out on the {{ p.name }}.</p>
+      <p class="intro">The agents write most of the code. My job is to say what good looks like, make it easy to check, and decide what ships.</p>
       <ol class="msteps">
         {%- for m in b.method %}
-        <li id="{{ m.id }}">
-          <b>{{ m.name | escape }}</b>
-          <span>{{ m.text | escape }}</span>
-          {%- if m.solver %}<span class="mex"><a href="#{{ p.id }}">{{ p.name | escape }}</a>{{ m.solver | escape }}</span>{% endif %}
-        </li>
+        <li id="{{ m.id }}"><b>{{ m.name | escape }}</b><span>{{ m.text | escape }}</span></li>
         {%- endfor %}
       </ol>
     </div>
   </section>
 
-  <section class="block" id="projects">
-    <div class="label"><small>Worked example</small><h2>{% if b.projects.size == 1 %}Project{% else %}Projects{% endif %}</h2><p class="count"><a href="/blog/">Blog</a></p></div>
+  {%- for p in b.projects %}
+  {%- assign started = p.started | append: "-01" %}
+  <section class="block project" id="{{ p.id }}">
+    <div class="label"><small>Project</small><h2>{{ p.name | escape }}</h2><p class="count"><time datetime="{{ p.started }}">{{ started | date: "%b %Y" }}</time> · {{ p.agent | escape }}</p></div>
     <div>
-      <ol class="blist">
-        {%- for p in b.projects %}
-        {%- assign started = p.started | append: "-01" %}
-        <li id="{{ p.id }}">
-          <div class="bmeta">
-            <time datetime="{{ p.started }}">{{ started | date: "%b %Y" }}</time>
-            <span>{{ p.agent | escape }}</span>
-          </div>
-          <div>
-            <h3>{{ p.name | escape }}</h3>
-            <p>{{ p.summary | escape }}</p>
-            {%- if p.note %}<p class="bnote">{{ p.note | escape }}</p>{% endif %}
-            <p class="blinks">{% for l in p.links %}<a href="{{ l.url }}">{{ l.label | escape }} <span aria-hidden="true">→</span></a>{% endfor %}{% if p.stack %}<span class="meta">{{ p.stack | escape }}</span>{% endif %}</p>
-          </div>
-        </li>
+      <p class="intro">{{ p.summary | escape }}</p>
+      <h3 class="psteps-h">How it followed the steps</h3>
+      <ol class="psteps">
+        {%- for m in b.method %}
+        {%- assign s = p.steps | where: "step", m.id | first %}
+        {%- if s %}
+        <li><a href="#{{ m.id }}"><span>{{ forloop.index }}</span>{{ m.name | escape }}</a><p>{{ s.text | escape }}</p></li>
+        {%- endif %}
         {%- endfor %}
       </ol>
-      {%- if b.reading.size > 0 %}
-      <h3 class="bsmall-h">Further reading</h3>
+      {%- if p.note %}<p class="bnote">{{ p.note | escape }}</p>{% endif %}
+      <p class="blinks">{% for l in p.links %}<a href="{{ l.url }}">{{ l.label | escape }} <span aria-hidden="true">→</span></a>{% endfor %}{% if p.stack %}<span class="meta">{{ p.stack | escape }}</span>{% endif %}</p>
+    </div>
+  </section>
+  {%- endfor %}
+
+  {%- if b.reading.size > 0 %}
+  <section class="block" id="reading">
+    <div class="label"><small>Sources</small><h2>Further reading</h2></div>
+    <div>
       <p class="bsmall-p">The method lines up with published guidance on working with coding agents:</p>
       <ul class="bsmall">
         {%- for r in b.reading %}
         <li><a href="{{ r.url }}">{{ r.label | escape }}</a></li>
         {%- endfor %}
       </ul>
-      {%- endif %}
     </div>
   </section>
+  {%- endif %}
 </div>
