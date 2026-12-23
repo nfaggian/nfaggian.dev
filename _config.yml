@@ -39,4 +39,5 @@ exclude:
   - Gemfile.lock
   - vendor
   - private
+  - tools
   - README.md
