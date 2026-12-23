@@ -40,3 +40,4 @@ exclude:
   - vendor
   - private
   - tools
+  - README.md
