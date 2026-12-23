@@ -16,7 +16,8 @@
   const strip=()=>dots(document.getElementById('strip'),4,.7,0);
   const field=()=>dots(document.getElementById('field'),9,.38,seed||1);
   const draw=()=>{strip();field();};
-  draw();addEventListener('resize',draw);
+  // phones fire resize when the address bar hides on scroll; only redraw when the width changes
+  let lastW=innerWidth;draw();addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;draw();}});
   // theme
   const current=()=>root.dataset.theme||(mq.matches?'light':'dark');
   const meta=document.querySelector('meta[name=theme-color]');
