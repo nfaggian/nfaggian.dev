@@ -306,3 +306,31 @@ section.block.series{padding-bottom:40px}
 .ex-svg .ex-bar-x{fill:var(--muted);opacity:.7} .ex-svg .ex-bar-a{fill:var(--accent)} .ex-svg .ex-bar-bad{fill:var(--bad)}
 .ex-svg .ex-bar-mark{stroke:var(--text);stroke-width:1.5;stroke-dasharray:2 2}
 .ex-legend .k-band{--c:color-mix(in srgb,var(--muted) 45%,transparent)}
+/* Building page (/building/) */
+.msteps{list-style:none;margin:28px 0 0;padding:0;counter-reset:m;display:grid;gap:18px;max-width:40em}
+.msteps li{counter-increment:m;display:grid;grid-template-columns:2.2em 1fr;column-gap:12px;margin:0}
+.msteps li::before{content:counter(m);grid-row:span 2;font:600 .95rem/1.7 var(--mono);color:var(--accent)}
+.msteps b{color:var(--text);font-weight:600;font-size:1.08rem}
+.msteps span{color:var(--muted);line-height:1.6}
+.msteps li:target b{color:var(--accent)}
+section.block.project{border-top:1px solid var(--line)}
+.pshot{margin:28px 0 0;max-width:46em}
+.pshot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+.pshot figcaption{margin-top:10px;font:400 .76rem/1.6 var(--mono);color:var(--faint)}
+.psteps-h{font-size:1rem;font-weight:600;margin:32px 0 12px}
+.psteps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:40em}
+.psteps li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:20px;margin:0;padding:16px 0;border-bottom:1px solid var(--line)}
+.psteps a{color:var(--text);font-weight:600;line-height:1.5}
+.psteps a span{display:inline-block;width:1.6em;font:600 .9rem var(--mono);color:var(--accent)}
+.psteps a:hover{color:var(--accent)}
+.psteps p{margin:0;color:var(--muted);line-height:1.6}
+.bnote{margin:18px 0 0;font-size:.92rem;color:var(--faint);max-width:40em}
+.blinks{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;margin:16px 0 0}
+.blinks a{color:var(--accent);font-weight:500}
+.blinks a:hover{text-decoration:underline;text-underline-offset:3px}
+.blinks .meta{font:400 .74rem var(--mono);letter-spacing:.04em;color:var(--faint)}
+.bsmall-p{margin:0 0 10px;color:var(--muted)}
+.bsmall{list-style:none;margin:0;padding:0;color:var(--muted);line-height:1.6;max-width:40em}
+.bsmall li{margin:0 0 8px}
+.bsmall a{color:var(--accent);font-weight:500}
+@media(max-width:640px){.psteps li{grid-template-columns:1fr;gap:4px}}

@@ -48,6 +48,8 @@
 <meta name="theme-color" content="#0b0d0e">
 {%- if page.layout == "blog-post" %}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"description":{{ desc | jsonify }},"datePublished":"{{ page.date | date_to_xmlschema }}","dateModified":"{{ page.last_modified_at | default: page.date | date_to_xmlschema }}","url":"{{ canonical }}","mainEntityOfPage":"{{ canonical }}","image":"{{ img | absolute_url }}","inLanguage":"en-AU","author":{"@type":"Person","@id":"https://faggian.dev/#person","name":"Nathan Faggian","url":"https://faggian.dev/"},"isPartOf":{"@type":"Blog","@id":"https://faggian.dev/blog/#blog","url":"https://faggian.dev/blog/","name":"Nathan Faggian · Blog"}}</script>
+{%- elsif page.section == "building" %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":{{ full_title | jsonify }},"description":{{ desc | jsonify }},"url":"{{ canonical }}","inLanguage":"en-AU","author":{"@type":"Person","@id":"https://faggian.dev/#person","name":"Nathan Faggian","url":"https://faggian.dev/"}}</script>
 {%- elsif page.url != "/blog/" %}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":{{ full_title | jsonify }},"description":{{ desc | jsonify }},"url":"{{ canonical }}","inLanguage":"en-AU","isPartOf":{"@type":"Blog","@id":"https://faggian.dev/blog/#blog","url":"https://faggian.dev/blog/","name":"Nathan Faggian · Blog"},"author":{"@type":"Person","@id":"https://faggian.dev/#person","name":"Nathan Faggian","url":"https://faggian.dev/"}}</script>
 {%- else %}

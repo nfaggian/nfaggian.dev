@@ -1,0 +1,64 @@
+# The /building/ page: how Nathan works with coding agents, step by step, with the
+# projects that follow it. Each project maps every method step (by id) in its own section.
+method:
+  - id: spec
+    name: Write the spec first
+    text: "Before any code, I write what the system must do and what done means, in plain words, including what the agent must never do. The spec lives in the repo and changes as decisions do."
+  - id: check
+    name: Give the agent a check it can run
+    text: "Tests, plus a set of hard real cases that every change has to pass, run automatically on every pull request. I ask for the evidence, the command and its output, not a claim that it works."
+  - id: small
+    name: Work in small steps
+    text: "One change at a time, each on its own branch as a pull request with a short note on what changed and why. Small changes are easy to review and easy to undo."
+  - id: review
+    name: Review adversarially, across models
+    text: "A reviewer that didn't write the code tries to break it, checking it against the spec rather than style. I use agents from different model families against each other, such as Gemini reviewing Claude's work and the other way round, so one model's blind spots get a second look."
+  - id: decide
+    name: I sign off, and surprises become rules
+    text: "Nothing merges or ships without my yes. When a result looks wrong, I don't just patch it: it becomes a new rule in the spec and a new hard case, so the same mistake can't come back."
+
+projects:
+  - id: area-qnh
+    name: Area QNH solver
+    started: 2026-12
+    agent: Claude Code
+    stack: Python · ECMWF open data · MapLibre
+    summary: "Every three hours Australia's Bureau of Meteorology (BoM), the national weather service, issues an Area QNH for each aviation forecast area: the air pressure setting pilots dial into their altimeter so it reads height above sea level. Each value has to stay within 5 hPa (hectopascals, the unit of air pressure) of the real pressure at every low point in the area for the whole three hours, and neighbouring areas can't differ by more than 5. This solver works those values out from the open forecast of the European Centre for Medium-Range Weather Forecasts (ECMWF), an intergovernmental centre that runs one of the world's main global weather models. It writes them in the BoM's message format and shows them on a map."
+    image:
+      src: /building/img/areaqnh-map.webp
+      width: 1600
+      height: 1000
+      alt: "The Area QNH solver's map page for the 07 to 10 UTC window on 23 December 2026. Australia's aviation forecast areas are drawn over the forecast QNH, shaded from yellow for low pressure to dark green for high, with each area's issued value, its straight split lines and the forecast isobars. On the right is the issued Area QNH message, area by area, such as AREA 20: S OF YRYL/3125S15344E 1005, REST 1009."
+      caption: "One three-hour window, every area issued, with the message it writes. Forecast: ECMWF open data, CC BY 4.0. Coastline and borders: Natural Earth."
+    steps:
+      - step: spec
+        text: "The spec turns the BoM's Area QNH rules into an optimisation problem. One hard limit: the BoM's station observations stay on my machine and are never committed, because the BoM's terms of use allow personal, non-commercial use only."
+      - step: check
+        text: "A hard-case set of real cyclones, east coast lows and troughs runs on every pull request. Speed-ups only went in once they gave identical results."
+      - step: small
+        text: "26 pull requests in its first day, each one change."
+      - step: review
+        text: "An independent review of a speed-up found three edge cases, a tie between equal answers, values outside the expected range and a cache left full after an error, fixed before it merged."
+      - step: decide
+        text: "One change left a curved split. That became a rule: every split is a straight line of at most three points or a circle, and every area still gets a forecast."
+    note: "A personal project. The zone outlines are traced by hand and only approximate, so it isn't for flight planning."
+    links:
+      - label: Code
+        url: https://github.com/nfaggian/areaqnh.faggian.dev
+      - label: Spec
+        url: https://github.com/nfaggian/areaqnh.faggian.dev/blob/main/docs/spec.md
+
+# Published guidance the method lines up with, shown at the end of the page.
+reading:
+  - label: "Anthropic, Best practices for Claude Code"
+    url: https://code.claude.com/docs/en/best-practices
+  - label: "Google, Antigravity CLI best practices"
+    url: https://antigravity.google/docs/cli/best-practices
+  - label: "Google Cloud, Five best practices for using AI coding assistants (Oct 2025)"
+    url: https://cloud.google.com/blog/topics/developers-practitioners/five-best-practices-for-using-ai-coding-assistants
+  - label: "OpenAI, Codex best practices"
+    url: https://learn.chatgpt.com/guides/best-practices
+  - label: "Addy Osmani, How to write a good spec for AI agents (O'Reilly, Feb 2026)"
+    url: https://oreilly.com/radar/how-to-write-a-good-spec-for-ai-agents
+  - label: "Addy Osmani, My LLM coding workflow going into 2026"
+    url: https://addyosmani.com/blog/ai-coding-workflow/
