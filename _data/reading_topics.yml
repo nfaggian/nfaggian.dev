@@ -11,5 +11,7 @@
   name: Trust and adoption
 - id: agreement
   name: Readers who disagree
+- id: handover
+  name: Handing over to people
 - id: weather
   name: Lessons from weather forecasting

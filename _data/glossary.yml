@@ -461,3 +461,29 @@
     - title: "Dice (1945), Measures of the amount of ecologic association between species"
       url: https://doi.org/10.2307/1932409
 
+
+- id: selective-prediction
+  term: Selective prediction
+  aka: [reject option, abstention]
+  definition: Letting a model decline to answer when it's likely to be wrong, instead of forcing an answer on every case. It trades coverage, the share of cases it answers, against how often it's wrong on the ones it does answer.
+  sources:
+    - title: "Machine Learning with a Reject Option: A survey (Hendrickx et al., 2024)"
+      url: https://arxiv.org/abs/2107.11277
+
+- id: learning-to-defer
+  term: Learning to defer
+  aka: [deferral, handover]
+  definition: Learning from past cases when a model should answer and when it should pass the case to a person, taking into account how good that person is as well as how sure the model is.
+  sources:
+    - title: "Predict Responsibly: Improving Fairness and Accuracy by Learning to Defer (Madras et al., 2018)"
+      url: https://arxiv.org/abs/1711.06664
+    - title: "Enhancing the reliability and accuracy of AI-enabled diagnosis via complementarity-driven deferral to clinicians (Dvijotham et al., 2023)"
+      url: https://doi.org/10.1038/s41591-023-02437-x
+
+- id: correlated-errors
+  term: Correlated errors
+  aka: [shared blind spots]
+  definition: Mistakes that several models make on the same cases, often with the same wrong answer. The more correlated the errors, the less their agreement tells you, because they can all agree and all be wrong.
+  sources:
+    - title: "Correlated Errors in Large Language Models (Kim et al., 2025)"
+      url: https://arxiv.org/abs/2506.07962

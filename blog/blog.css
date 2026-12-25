@@ -306,6 +306,36 @@ section.block.series{padding-bottom:40px}
 .ex-svg .ex-bar-x{fill:var(--muted);opacity:.7} .ex-svg .ex-bar-a{fill:var(--accent)} .ex-svg .ex-bar-bad{fill:var(--bad)}
 .ex-svg .ex-bar-mark{stroke:var(--text);stroke-width:1.5;stroke-dasharray:2 2}
 .ex-legend .k-band{--c:color-mix(in srgb,var(--muted) 45%,transparent)}
+/* the handover figure */
+.hv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 6px} .hv-play{flex:none}
+.ex .hv-cap{margin:0;font:500 .66rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.hv-path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 4px}
+.hv-path button{position:relative;font:inherit;background:none;border:0;color:var(--muted);padding:22px 2px 6px;min-height:58px;cursor:pointer;text-align:center;touch-action:manipulation}
+.hv-path button::before{content:"";position:absolute;top:9px;left:50%;width:100%;height:2px;background:var(--line)}
+.hv-path button:last-child::before{display:none}
+.hv-path button.done::before{background:var(--accent)}
+.hv-path button::after{content:"";position:absolute;top:4px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-sizing:border-box;border:2px solid var(--muted);background:var(--surface)}
+.hv-path button.done::after{border-color:var(--accent);background:var(--accent)}
+.hv-path button[aria-pressed=true]::after{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.hv-path b{display:block;font-weight:600;font-size:.8rem;line-height:1.2} .hv-path small{display:block;margin-top:2px;font-size:.7rem;line-height:1.2;color:var(--faint)}
+.hv-path button[aria-pressed=true] b,.hv-path button:hover b{color:var(--text)}
+.hv-leg span::before{border-radius:50%}
+.hv-leg .k-dia::before{width:9px;height:9px;border-radius:1px;transform:rotate(45deg);margin-right:8px;vertical-align:0}
+.hv .hc .d,.hv .hc.w .c{display:none} .hv .hc.w .d{display:inline}
+.hv .hc{fill:var(--accent)} .hv .hc.h{fill:var(--muted)} .hv .hc.w{fill:var(--bad)} .hv .hc.h.w{fill:var(--accent)}
+.hv .hc.h:not(.w){opacity:.6}
+.hv-zp{fill:var(--muted);opacity:.12} .hv-za{fill:var(--accent);opacity:.09}
+.hv-desk rect{fill:none;stroke:var(--line);stroke-width:1.5} .hv-desk circle,.hv-desk path{fill:var(--line)}
+.hv-desk.on rect{stroke:var(--muted);fill:color-mix(in srgb,var(--muted) 8%,transparent)} .hv-desk.on circle,.hv-desk.on path{fill:var(--text)}
+.hv-agent{fill:color-mix(in srgb,var(--accent) 6%,transparent);stroke:color-mix(in srgb,var(--accent) 60%,var(--line));stroke-width:1.5}
+.hv-grab{fill:transparent;cursor:ew-resize;touch-action:pan-y}
+.hv-ghost,.hv-idle,.hv-s0 .hv-line,.hv-s1 .hv-line,.hv-s0 .hv-best,.hv-s1 .hv-best,.hv-s0 .hv-lp,.hv-s0 .hv-la,.hv-s1 .hv-lp,.hv-s1 .hv-la{opacity:0}
+.hv-s0 .hv-idle{opacity:1} .hv-s1 .hv-ghost{opacity:.5}
+.hv-s1 .hv-ghost .hc .c,.hv-s1 .hv-ghost .hc .d{fill:none;stroke:var(--accent);stroke-width:1.2} .hv-s1 .hv-ghost .hc.w .d{stroke:var(--bad);stroke-width:1.8}
+.hv-s0 .hv-agent,.hv-s1 .hv-agent{stroke-dasharray:5 4;fill:none}
+/* before launch nobody knows which real cases the agent would get wrong */
+.hv-s0 .hc.w .d{display:none} .hv-s0 .hc.w .c{display:inline} .hv-s0 .hc.h.w{fill:var(--muted);opacity:.6} .hv-s0 .hv-strip{opacity:.35}
+@media(prefers-reduced-motion:no-preference){.hv .hv-cases .hc{transition:transform .6s cubic-bezier(.3,.7,.3,1),fill .3s}.hv-ghost,.hv-line,.hv-best,.hv-idle,.hv-strip{transition:opacity .4s}}
 /* Building page (/building/) */
 .msteps{list-style:none;margin:28px 0 0;padding:0;counter-reset:m;display:grid;gap:18px;max-width:40em}
 .msteps li{counter-increment:m;display:grid;grid-template-columns:2.2em 1fr;column-gap:12px;margin:0}

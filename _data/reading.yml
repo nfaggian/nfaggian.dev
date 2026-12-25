@@ -300,3 +300,39 @@
   url: https://doi.org/10.1016/S0140-6736(86)90837-8
   note: Why correlation is the wrong way to compare two measurements of the same thing, and what to plot instead.
 
+
+- id: dvijotham-2023-codoc
+  topic: handover
+  authors: Dvijotham et al.
+  year: 2023
+  title: "Enhancing the reliability and accuracy of AI-enabled diagnosis via complementarity-driven deferral to clinicians"
+  venue: Nature Medicine
+  url: https://doi.org/10.1038/s41591-023-02437-x
+  note: A system that learns when to go with a medical AI's reading and when to hand the case to clinicians. Tested on past scans, not live use.
+
+- id: hendrickx-2024-reject
+  topic: handover
+  authors: Hendrickx et al.
+  year: 2024
+  title: "Machine Learning with a Reject Option: A survey"
+  venue: Machine Learning
+  url: https://arxiv.org/abs/2107.11277
+  note: The different ways a model can decline to answer, and how to judge one that does.
+
+- id: kim-2025-correlated-errors
+  topic: handover
+  authors: Kim et al.
+  year: 2025
+  title: "Correlated Errors in Large Language Models"
+  venue: ICML
+  url: https://arxiv.org/abs/2506.07962
+  note: Models often make the same mistakes, more so when they share a maker or design, so agreement between them proves less than it seems to.
+
+- id: feng-2024-abstain
+  topic: handover
+  authors: Feng et al.
+  year: 2024
+  title: "Don't Hallucinate, Abstain: Identifying LLM Knowledge Gaps via Multi-LLM Collaboration"
+  venue: ACL
+  url: https://arxiv.org/abs/2402.00367
+  note: Has several models probe each other to decide when one of them should hold back an answer.

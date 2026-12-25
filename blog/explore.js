@@ -286,6 +286,126 @@
     el.addEventListener('input',draw);return draw;
   };
 
+  // 10. The handover: a cut-off on how sure the agent is. Below it a person gets the case, above it the
+  // agent keeps it. On the path to production it comes down, then goes back up when the work shifts.
+  make.handover=el=>{
+    const N=100,DESK=20,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 100 cases, least sure first; 12 where the agent is wrong, two of them while it's very sure
+    const conf=Array.from({length:N},(_,i)=>50+49.5*Math.pow(i/(N-1),.65));
+    const early=new Set([1,3,5,8,11,15,20,27,37,52,88,95]),shifted=new Set([...early,41,46,50,57,61]);
+    const wrong=()=>drift?shifted:early;
+    const handed=t=>{let n=0;while(n<N&&conf[n]<t)n++;return n;};
+    const slips=t=>{const h=handed(t);let n=0;for(const i of wrong())if(i>=h)n++;return n;};
+    const cheapest=()=>{let b=[1e9,50];for(let t=50;t<=100;t++){const c=handed(t)+cost*slips(t);if(c<b[0])b=[c,t];}return b[1];};
+    const crew=h=>Math.ceil(h/DESK),ppl=k=>k===0?'nobody':k===1?'1 person':`${k} people`,mist=s=>s===0?'no mistakes slip through':s===1?'1 mistake slips through':`${s} mistakes slip through`;
+    let stage=0,cut=100,cost=10,drift=false,run=0,raf=0,playing=false,held=false,ui=null;
+    const P=[['Test','on old cases'],['Shadow','real cases'],['First cases','cut-off high'],['Settled','set by cost'],['Work shifts','cut-off back up']];
+    el.innerHTML=head('Who gets the case, the agent or a person?','Press play to see the cut-off move along the path to production. Then drag it yourself, or make a mistake cost more, and see who ends up with the work.')+
+      `<div class="hv-top"><p class="hv-cap">The path to production</p><button type="button" class="ex-btn hv-play"></button></div>`+
+      `<div class="hv-path" role="group" aria-label="The path to production">`+P.map(([a,b],i)=>`<button type="button" data-s="${i}" aria-pressed="false"><b>${a}</b><small>${b}</small></button>`).join('')+`</div>`+
+      `<div class="ex-viz"></div>`+slider('hv-t','Hand over anything below',50,100,1,100)+slider('hv-c','One missed mistake costs',1,30,1,10)+
+      `<div class="ex-legend hv-leg"><span class="k-gr">Handed over, agent would have been right</span><span class="k-hit">Agent got it right</span><span class="k-hit k-dia">Agent was wrong, a person caught it</span><span class="k-miss k-dia">Agent was wrong, nobody caught it</span></div><p class="ex-say"></p>`;
+    const V=$(el,'.ex-verdict'),S=$(el,'.ex-say'),btn=$(el,'.hv-play'),tIn=$(el,'#hv-t'),cIn=$(el,'#hv-c');
+    // words for each stop
+    const verdict=()=>{const h=handed(cut),k=crew(h),s=slips(cut);
+      if(stage===0)return `People do all <b>100</b> cases. The agent is still being tested on old ones.`;
+      if(stage===1)return `People still do all <b>100</b>. The agent answers too, and nobody uses its answers.`;
+      if(held)return `Same cut-off, but the work has changed. Now <b>${s}</b> mistakes slip through.`;
+      if(h===0)return `Nothing goes to a person. The agent keeps all <b>100</b>, and ${mist(s)}.`;
+      if(h===N)return `All <b>100</b> go to a person, enough work for <b>${ppl(k)}</b>. The agent keeps nothing.`;
+      return `<b>${h}</b> of 100 go to a person, enough work for <b>${ppl(k)}</b>. The agent keeps ${N-h}, and ${mist(s)}.`;};
+    const words=(st,h)=>{
+      const sure=slips(cut)<2?'':'The two red ones at the far right are the hard ones, where the agent is wrong and very sure. You\'d have to hand over nearly everything to catch them, so check a sample of what the agent keeps.';
+      if(st===0)return 'A good score on a <a href="/blog/golden-sets-go-stale/">golden set</a> says the agent is worth trying. It doesn\'t tell you which real cases it should give back, so there\'s no cut-off yet.';
+      if(st===1)return '<a href="/blog/one-more-reader/">Shadow mode</a> shows you where the agent is wrong on real cases, and how sure it was each time. You need both to set the cut-off.';
+      if(st===2&&h<50)return 'That\'s a low cut-off for a first day. The agent keeps most of the work before you\'ve seen much of it, and more of its mistakes slip through.';
+      if(st===2)return `Start with the cut-off high. The agent keeps only what it's surest of, and most of the work still goes to people. ${sure}`;
+      if(h>=90)return `With the cut-off here, nearly everything goes to a person, so the agent isn't saving much work.`;
+      if(st===3)return `How far the cut-off comes down depends on <a href="/blog/what-is-a-mistake-worth/">what a mistake costs</a>. Make a mistake cost more and the cut-off goes up, so you need more people. ${sure}`;
+      if(!held&&cut<cheapest())return 'The work has changed, and the cut-off is still too low for it. Handing over more would cost less than the mistakes it catches, so move it up to the marker.';
+      const now=cheapest(),d=drift;drift=false;const was=cheapest();drift=d;
+      if(!held&&d&&now<=was)return 'New kinds of cases turn up, and the agent is wrong more often while sounding just as sure. When a mistake costs this little, the cheapest cut-off doesn\'t move, so more mistakes just slip through.';
+      return 'New kinds of cases turn up, and the agent is wrong more often while sounding just as sure. The cut-off has to go back up, and you need the people back. You only find out if someone keeps checking.';};
+    const talk=()=>{V.innerHTML=verdict();const s=words(stage,handed(cut))+' <span class="ex-note">A made-up day of 100 cases. Each person gets through 20, and always gets them right, which real people don\'t.</span>';if(S.dataset.t!==s){S.dataset.t=s;S.innerHTML=s;}};
+    // the drawing: a strip of cases by how sure the agent is, then the desks they land on
+    const build=()=>{
+      const w=width(el),l=10,pw=w-2*l,X=c=>l+(c-50)/50*pw,sp=clamp(w/34,8,13),nb=Math.floor(pw/sp),r=sp*.38,sy=96;
+      const gap=w<460?10:22,half=(w-gap)/2,inn=half-32,cols=inn/20>=10?20:10,rows=DESK/cols,p=Math.min(17,inn/cols),dh=Math.max(30,rows*p+9),dg=6,by=sy+66,bh=5*dh+4*dg,pa=Math.min((half-14)/cols,(bh-12)*cols/N);
+      const mark=(R,cls)=>`<circle class="c" r="${R}"/><path class="d" d="M0 ${-R*1.45}L${R*1.45} 0L0 ${R*1.45}L${-R*1.45} 0Z"/>`;
+      const fill={},sx=[];
+      conf.forEach((c,i)=>{const b=Math.min(nb-1,Math.floor((c-50)/50*nb)),n=fill[b]=(fill[b]||0)+1;sx.push([l+(b+.5)*pw/nb,sy-r-2-(n-1)*sp]);});
+      const slotP=i=>{const d=Math.floor(i/DESK),k=i%DESK;return [27+(k%cols+.5)*p,by+d*(dh+dg)+(dh-rows*p)/2+(Math.floor(k/cols)+.5)*p];};
+      const ax=half+gap+(half-cols*pa)/2,ay=by+(bh-N/cols*pa)/2,slotA=i=>{const k=N-1-i;return [ax+(k%cols+.5)*pa,ay+(Math.floor(k/cols)+.5)*pa];};
+      const dR=Math.min(p,pa)*.34,at=([x,y])=>`transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      let g=`<rect class="hv-zp" y="24" x="${l}" height="${sy-24}" rx="5"/><rect class="hv-za" y="24" height="${sy-24}" rx="5"/>`+
+        T(l,14,'to a person','ex-tn hv-lp')+T(w-l,14,'agent keeps','ex-tn ex-acc hv-la','end')+
+        `<g class="hv-strip">${sx.map(q=>`<g class="hc" style="${at(q)}">${mark(r)}</g>`).join('')}</g>`+
+        `<line class="ex-axis" x1="${l}" y1="${sy}" x2="${w-l}" y2="${sy}"/>`+T(l,sy+15,'unsure','ex-tn')+T(w-l,sy+15,'very sure','ex-tn','end')+
+        `<g class="hv-best"><polygon class="ex-mark-acc" points="-5,${sy+9} 5,${sy+9} 0,${sy+1}"/>`+T(0,sy+22,'cheapest','ex-tn','middle')+`</g>`+
+        `<g class="hv-line"><line class="ex-thr" x1="0" y1="20" x2="0" y2="${sy}"/><circle class="ex-you" cx="0" cy="24" r="7"/></g>`+
+        T(0,by-24,'People','ex-tl')+T(0,by-8,'','ex-tn hv-np')+T(half+gap,by-24,'The agent','ex-tl')+T(half+gap,by-8,'','ex-tn hv-na');
+      for(let d=0;d<5;d++){const y=by+d*(dh+dg),c=y+dh/2;g+=`<g class="hv-desk"><rect x="0" y="${y}" width="${half}" height="${dh}" rx="8"/><circle cx="14" cy="${c-5}" r="4.2"/><path d="M6 ${c+9}a8 7.5 0 0 1 16 0z"/></g>`;}
+      g+=`<rect class="hv-agent" x="${half+gap}" y="${by}" width="${half}" height="${bh}" rx="8"/>`+
+        `<g class="hv-ghost">${conf.map((c,i)=>`<g class="hc" style="${at(slotA(i))}">${mark(dR)}</g>`).join('')}</g>`+
+        `<text class="ex-tn hv-idle" x="${half+gap+half/2}" y="${by+bh/2}" text-anchor="middle">not in the work yet</text>`+
+        `<g class="hv-cases">${conf.map((c,i)=>`<g class="hc" style="${at(slotP(i))}">${mark(dR)}</g>`).join('')}</g>`+
+        `<rect class="hv-grab" x="0" y="0" width="${w}" height="${sy+8}"/>`;
+      $(el,'.ex-viz').innerHTML=svg(w,by+bh+4,g,'');
+      const q=s=>$(el,'.ex-viz '+s),all=s=>[...el.querySelectorAll('.ex-viz '+s)];
+      ui={w,l,pw,X,slotP,slotA,at,side:Array(N).fill(null),svg:q('svg'),strip:all('.hv-strip .hc'),ghost:all('.hv-ghost .hc'),cases:all('.hv-cases .hc'),desks:all('.hv-desk'),zp:q('.hv-zp'),za:q('.hv-za'),line:q('.hv-line'),best:q('.hv-best'),bt:q('.hv-best text'),np:q('.hv-np'),na:q('.hv-na')};
+      // dragging the line itself
+      const grab=q('.hv-grab');let down=false;
+      const move=e=>{const b=ui.svg.getBoundingClientRect();mine();if(stage<2)go2(2);cut=clamp(Math.round(50+((e.clientX-b.left)*ui.w/b.width-l)/pw*50),50,100);paint();talk();};
+      grab.addEventListener('pointerdown',e=>{down=true;grab.setPointerCapture(e.pointerId);move(e);});
+      grab.addEventListener('pointermove',e=>{if(down)move(e);});
+      for(const n of ['pointerup','pointercancel'])grab.addEventListener(n,()=>{down=false;});
+    };
+    const paint=()=>{const h=handed(cut),W=wrong(),k=crew(h),s=slips(cut),x=ui.X(cut),b=cheapest(),live=stage>1;
+      for(let i=0;i<N;i++){const p=i<h,cls=`hc${p?' h':''}${W.has(i)?' w':''}`;
+        if(ui.cases[i].getAttribute('class')!==cls){ui.cases[i].setAttribute('class',cls);ui.strip[i].setAttribute('class',cls);ui.ghost[i].setAttribute('class','hc'+(W.has(i)?' w':''));}
+        if(ui.side[i]!==p){ui.side[i]=p;ui.cases[i].setAttribute('style',ui.at(p?ui.slotP(i):ui.slotA(i)));}}
+      ui.svg.setAttribute('class',`ex-svg hv hv-s${stage}`);
+      ui.zp.setAttribute('width',Math.max(0,x-ui.l));ui.za.setAttribute('x',x);ui.za.setAttribute('width',Math.max(0,ui.w-ui.l-x));
+      ui.line.setAttribute('transform',`translate(${x} 0)`);
+      const bx=ui.X(b);ui.best.setAttribute('transform',`translate(${bx} 0)`);ui.bt.setAttribute('x',clamp(bx,74,ui.w-100)-bx);
+      ui.desks.forEach((d,i)=>d.setAttribute('class','hv-desk'+(i<k?' on':'')));
+      ui.np.textContent=`${h} case${h===1?'':'s'}, ${k===0?'nobody':k===1?'1 person':k+' people'}`;
+      ui.na.textContent=stage===0?'being tested':stage===1?'answers logged only':`${N-h} case${N-h===1?'':'s'}, ${s} wrong`;
+      ui.svg.setAttribute('aria-label',live?`Cut-off at ${cut} out of 100: ${h} cases go to ${ppl(k)}, the agent keeps ${N-h} and gets ${s} of them wrong`:'All 100 cases go to 5 people');
+      tIn.value=cut;$(el,'#hv-t-o').textContent=live?cut:stage?'at the top':'no cut-off';$(el,'#hv-c-o').textContent=cost===1?'1 handover':`${cost} handovers`;
+      el.querySelectorAll('.hv-path button').forEach((q,i)=>{q.setAttribute('aria-pressed',String(i===stage));q.classList.toggle('done',i<stage);});};
+    const label=()=>{btn.textContent=playing?'❚❚ Pause':stage===4&&!held?'▶ Play it again':'▶ Play the path';V.setAttribute('aria-live',playing?'off':'polite');};
+    const stop=()=>{run++;playing=false;cancelAnimationFrame(raf);held=false;label();};
+    const mine=()=>{const d=drift&&stage===4;stop();drift=d;};
+    const go2=s=>{stage=s;drift=s===4;};
+    // slide the line to a new place; resolves false when something else took over
+    const slide=(to,ms,id)=>new Promise(ok=>{const from=cut,t0=performance.now();if(calm||from===to){cut=to;paint();return ok(id===run);}
+      const f=t=>{if(id!==run)return ok(false);const u=clamp((t-t0)/ms,0,1),e=u<.5?2*u*u:1-2*(1-u)*(1-u);cut=u===1?to:Math.round((from+(to-from)*e)*4)/4;paint();if(stage>1)V.innerHTML=verdict();if(u<1)raf=requestAnimationFrame(f);else ok(true);};raf=requestAnimationFrame(f);});
+    const wait=(ms,id)=>new Promise(ok=>setTimeout(()=>ok(id===run),ms));
+    // move to one stop on the path, playing whatever happens there
+    const visit=async(s,id)=>{
+      if(s===4){stage=4;drift=false;const c=cheapest();if(cut!==c&&!await slide(c,600,id))return false;
+        drift=true;held=true;paint();talk();if(!await wait(calm?0:2600,id))return false;
+        held=false;S.dataset.t='';const ok=await slide(cheapest(),1800,id);if(ok){talk();}return ok;}
+      stage=s;drift=false;held=false;talk();paint();
+      const ok=await slide(s<2?100:s===2?92:cheapest(),1800,id);if(ok)talk();return ok;};
+    const play=async()=>{stop();const id=run;playing=true;const from=stage===4?0:stage;label();
+      for(let s=from;s<5;s++){if(!await visit(s,id))return;label();if(s<4&&!await wait(calm?2500:s<2?3200:4200,id))return;}
+      playing=false;label();};
+    btn.addEventListener('click',()=>{if(playing){stop();paint();talk();}else play();});
+    el.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;stop();const id=run;visit(+b.dataset.s,id).then(ok=>{if(ok)label();});});
+    tIn.addEventListener('input',()=>{const v=+tIn.value;mine();if(stage<2)go2(2);cut=v;paint();talk();label();});
+    cIn.addEventListener('input',()=>{cost=+cIn.value;mine();if(stage<3)go2(3);const id=run;paint();slide(cheapest(),450,id).then(ok=>{if(ok){talk();label();}});});
+    // play once by itself when it comes into view, unless the reader has asked for less motion
+    if(!calm&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(run===0)play();}},{threshold:.6});setTimeout(()=>io.observe($(el,'.ex-viz')),400);}
+    label();
+    return ()=>{build();paint();talk();
+      // hold the text boxes at their tallest, so the page doesn't jump while it plays
+      const keep=[stage,cut,drift,held,V.innerHTML,S.innerHTML];let a=0,c=0;V.style.minHeight=S.style.minHeight='';
+      for(const [s,t] of [[0,100],[1,100],[2,92],[3,71],[4,83]]){stage=s;cut=t;drift=s===4;S.dataset.t='';talk();a=Math.max(a,V.offsetHeight);c=Math.max(c,S.offsetHeight);}
+      [stage,cut,drift,held]=keep;V.style.minHeight=a+'px';S.style.minHeight=c+'px';S.dataset.t='';talk();paint();};
+  };
+
   const boxes=[];
   for(const el of document.querySelectorAll('.ex[data-ex]')){const f=make[el.dataset.ex];if(!f)continue;
     try{const draw=f(el);draw();boxes.push([el,draw]);}catch(e){el.textContent='';}}
